@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>戦国武将 ガチ査定＆共有武将名鑑｜信長の野望・新生PK準拠</title>
+  <title>戦国武将 ガチ査定＆共有武将名鑑｜AI武勇伝判定システム</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,7 +48,7 @@
             戦国武将 ガチ査定＆共有武将名鑑
           </h1>
           <p class="text-[11px] text-slate-400">
-            『信長の野望・新生PK』全158種準拠・自動査定＆友達共有システム
+            AI武勇伝解析 × 『信長の野望・新生PK』全158種準拠システム
           </p>
         </div>
       </div>
@@ -66,7 +66,7 @@
     <!-- ナビゲーションタブ -->
     <div class="max-w-5xl mx-auto px-3 sm:px-6 flex border-t border-slate-800/80">
       <button type="button" data-tab="assess" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-bold text-amber-300 border-b-2 border-amber-400 transition">
-        ⚔️ 武将査定（自動判定）
+        ⚔️ AI武将査定
       </button>
       <button type="button" data-tab="roster" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition">
         📜 武将名鑑 (<span id="rosterCount">0</span>)
@@ -82,23 +82,49 @@
     <!-- ==================== TAB 1: 武将査定 ==================== -->
     <section id="tab-assess" class="space-y-5">
 
-      <!-- 査定ルール＆サイトURL設定バナー -->
+      <!-- AIモード＆共有URL設定バナー -->
       <div class="sengoku-card rounded-xl p-4 border-l-4 border-l-amber-500 space-y-3">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 class="font-serif-jp font-bold text-sm sm:text-base text-amber-300">
-              ⚖️ 客観順位重視の「自動ガチ査定」アルゴリズム搭載
-            </h2>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-serif-jp font-bold text-sm sm:text-base text-amber-300">
+                🧠 AI武勇伝・特性判定エンジン搭載
+              </h2>
+              <span id="aiEngineStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60">
+                内蔵文脈AI稼働中（APIキー不要）
+              </span>
+            </div>
             <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-              入力内容から<strong class="text-amber-300">4能力・レーダーチャート・PK実在戦法＆特性（全158種）・辛口総評を即座に自動判定</strong>します。知略・政務は「43人中の順位」と「客観実績」を最重視して算出します。
+              下の「武勇伝・エピソード欄」に書いた<strong class="text-amber-300">実績・逆転劇・特技・性格のギャップ</strong>をAIが文脈解析し、全158種の戦法・特性とオリジナル武将列伝を自動判定します。
             </p>
           </div>
+          <button id="toggleConfigBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-slate-200 font-bold transition">
+            ⚙️ AI設定
+          </button>
         </div>
 
+        <!-- 詳細設定パネル（Gemini APIキー＆公開サイトURL） -->
+        <div id="configPanelBox" class="hidden pt-3 border-t border-slate-800 space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-amber-300 mb-1">
+              ✨ Gemini APIキー（任意・入力すると本物のGemini 3.8 Flashが武勇伝を直接精読して査定します）
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy...（空欄なら内蔵文脈AIエンジンが自動で動作します）" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              <button type="button" id="saveApiKeyBtn" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition">
+                APIキー保存
+              </button>
+              <button type="button" id="clearApiKeyBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                解除
+              </button>
+            </div>
+          </div>
+
+        </div>
       </div>
 
       <form id="assessForm" class="space-y-5">
-        <!-- 基本プロフィール＆客観データ -->
+        <!-- 一、基本プロフィール＆客観指標 -->
         <div class="sengoku-card rounded-xl p-4 sm:p-6 space-y-4">
           <h3 class="font-serif-jp font-bold text-base text-amber-200 border-b border-slate-700/80 pb-2">
             一、基本プロフィール・客観指標
@@ -111,7 +137,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">異名・二つ名（空欄なら自動命名）</label>
+              <label class="block text-xs font-bold text-slate-300 mb-1">異名・二つ名（空欄ならAI自動命名）</label>
               <input type="text" id="inputTitle" placeholder="例：西播磨の知恵袋" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white" />
             </div>
 
@@ -132,7 +158,7 @@
                 <input type="number" id="inputHeight" min="130" max="210" value="170" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white" />
                 <span class="text-xs text-slate-400 shrink-0">cm</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1">※体格に応じた機動力・特性補正</p>
+              <p class="text-[11px] text-slate-400 mt-1">※小兵機動力／大柄パワー補正</p>
             </div>
           </div>
 
@@ -158,22 +184,37 @@
               </select>
             </div>
           </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">
-              客観実績・特技・エピソードメモ（具体的な実績ほど査定に反映）
-            </label>
-            <textarea id="inputBio" rows="3" placeholder="例：情報系専攻でアプリ開発。模試偏差値68。ボクシング歴5年。将棋初段など。" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white"></textarea>
-          </div>
         </div>
 
-        <!-- 16問アンケート -->
+        <!-- 二、武勇伝・エピソード入力（AI特性判定の核） -->
+        <div class="sengoku-card rounded-xl p-4 sm:p-6 space-y-3 border-amber-400/50">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
+            <h3 class="font-serif-jp font-bold text-base text-amber-300">
+              二、武勇伝・エピソード・ギャップ（AIが特性＆戦法を判断する最重要欄）
+            </h3>
+            <span class="text-[11px] text-amber-200/80">※具体的な逸話ほど固有特性・戦法・列伝に反映！</span>
+          </div>
+
+          <!-- ワンクリック例文挿入チップ -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 mr-1">書き方ヒント挿入：</span>
+            <button type="button" data-snippet="1対5の劣勢から大逆転した経験あり。土壇場の勝負強さには自信がある。" class="lore-chip px-2.5 py-1 rounded-md bg-red-950/60 hover:bg-red-900/60 border border-red-700/50 text-red-200 text-[11px] transition">🔥 逆転・修羅場武勇伝</button>
+            <button type="button" data-snippet="アプリやプログラムを自作して課題を効率化。仕組み化が得意。" class="lore-chip px-2.5 py-1 rounded-md bg-sky-950/60 hover:bg-sky-900/60 border border-sky-700/50 text-sky-200 text-[11px] transition">🛠️ 開発・仕組み化</button>
+            <button type="button" data-snippet="普段の計画性は皆無だが、ハマった分野では異常な集中力を発揮。ピアノも弾ける。" class="lore-chip px-2.5 py-1 rounded-md bg-purple-950/60 hover:bg-purple-900/60 border border-purple-700/50 text-purple-200 text-[11px] transition">🎭 ギャップ・天才肌</button>
+            <button type="button" data-snippet="部長・班長としてメンバーをまとめ上げ、文化祭や大会で結果を出した。" class="lore-chip px-2.5 py-1 rounded-md bg-amber-950/60 hover:bg-amber-900/60 border border-amber-700/50 text-amber-200 text-[11px] transition">👑 リーダー・統率逸話</button>
+            <button type="button" data-snippet="宿敵のライバルに模試で勝利し自己最高順位を更新した。" class="lore-chip px-2.5 py-1 rounded-md bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-700/50 text-emerald-200 text-[11px] transition">⚔️ 宿敵撃破・下克上</button>
+          </div>
+
+          <textarea id="inputBio" rows="4" placeholder="あなたの武勇伝・自慢できる実績・特技・弱点や意外な一面などを自由に書いてください！&#10;例：部活の最後の大会で逆転勝ちした。計画を立てるのは苦手だが、好きな分野の集中力は誰にも負けない。" class="w-full rounded-xl bg-slate-950/90 border border-amber-500/40 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-white leading-relaxed"></textarea>
+        </div>
+
+        <!-- 三、16問アンケート -->
         <div class="sengoku-card rounded-xl p-4 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
             <h3 class="font-serif-jp font-bold text-base text-amber-200">
-              二、十六箇条 適性問答（1：全く当てはまらない 〜 5：非常に当てはまる）
+              三、十六箇条 適性問答（1：全く当てはまらない 〜 5：非常に当てはまる）
             </h3>
-            <span class="text-[11px] text-slate-400">※知略系（Q9〜12）は自己申告補正を抑え客観順位と合算評価</span>
+            <span class="text-[11px] text-slate-400">※回答バランスと武勇伝を合算評価</span>
           </div>
           <div id="questionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
@@ -181,7 +222,7 @@
         <!-- 査定実行ボタン -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
           <button type="submit" id="submitAssessBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-amber-600 hover:from-red-600 hover:to-amber-500 text-white font-serif-jp font-black text-base tracking-wider shadow-lg shadow-red-950/60 border border-amber-300/40 transition">
-            ⚔️ 武将能力を自動ガチ査定する
+            🧠 武勇伝からAIガチ査定を実行する
           </button>
         </div>
       </form>
@@ -198,8 +239,8 @@
                 <span id="resAiBadge" class="px-2.5 py-0.5 rounded-md text-xs font-black rank-a">
                   AIレベル：A
                 </span>
-                <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-700/60">
-                  自動判定完了・名鑑反映済
+                <span id="resEngineUsedBadge" class="px-2 py-0.5 rounded text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-700/60">
+                  AI武勇伝解析完了
                 </span>
               </div>
               <p id="resTitle" class="text-xs sm:text-sm text-amber-400 font-bold mt-2">異名</p>
@@ -212,8 +253,8 @@
             </div>
           </div>
 
-          <!-- 順位補正内訳 -->
-          <div id="resBreakdownBox" class="mt-4 p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 text-xs text-slate-200"></div>
+          <!-- AIが武勇伝から抽出したタグ＆順位補正 -->
+          <div id="resBreakdownBox" class="mt-4 p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/30 text-xs text-slate-200 space-y-2"></div>
 
           <!-- レーダーチャート＆4能力数値 -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-center">
@@ -278,33 +319,41 @@
 
           <!-- 固有戦法＆特性カード -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
-            <div class="bg-slate-900/90 rounded-xl p-4 border border-red-500/40">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-red-300">🔥 付与戦法（新生PK実在データ）</span>
-                <span id="resTacticMeta" class="text-[11px] px-2 py-0.5 rounded bg-red-950 text-red-200 border border-red-700/50">知略 / CT 990</span>
+            <div class="bg-slate-900/90 rounded-xl p-4 border border-red-500/40 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-red-300">🔥 AI判定・固有戦法（全45種）</span>
+                  <span id="resTacticMeta" class="text-[11px] px-2 py-0.5 rounded bg-red-950 text-red-200 border border-red-700/50">知略 / CT 990</span>
+                </div>
+                <h4 id="resTacticName" class="font-serif-jp font-black text-lg text-amber-300">表裏比興</h4>
+                <p id="resTacticEffect" class="text-xs text-slate-200 mt-1">敵部隊混乱 / 敵部隊防御低下(35)</p>
+                <p id="resTacticNote" class="text-[11px] text-slate-400 mt-1.5 leading-relaxed"></p>
               </div>
-              <h4 id="resTacticName" class="font-serif-jp font-black text-lg text-amber-300">表裏比興</h4>
-              <p id="resTacticEffect" class="text-xs text-slate-200 mt-1">敵部隊混乱 / 敵部隊防御低下(35)</p>
-              <p id="resTacticNote" class="text-[11px] text-slate-400 mt-1.5 leading-relaxed"></p>
+              <div class="mt-3 pt-2 border-t border-slate-800">
+                <p id="resTacticReason" class="text-[11px] text-amber-200 leading-relaxed"></p>
+              </div>
             </div>
 
             <div class="bg-slate-900/90 rounded-xl p-4 border border-amber-500/40">
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-amber-300">⚡ 付与特性・個性（新生PK実在データ）</span>
-                <span class="text-[11px] text-slate-400">最大3種構成</span>
+                <span class="text-xs font-bold text-amber-300">⚡ AI判定・特性＆個性（全113種）</span>
+                <span class="text-[11px] text-slate-400">武勇伝連動3枠</span>
               </div>
               <div id="resTraitsList" class="space-y-2 mt-1"></div>
             </div>
           </div>
 
-          <!-- 軍師総評 -->
-          <div class="mt-4 bg-slate-950/90 rounded-xl p-4 border border-slate-700/90">
-            <p class="text-xs font-bold text-amber-300 mb-1">📜 軍師による辛口査定評</p>
+          <!-- AI生成・戦国武将列伝 -->
+          <div class="mt-4 bg-slate-950/90 rounded-xl p-4 border border-amber-500/35">
+            <p class="text-xs font-bold text-amber-300 mb-1.5">📜 AI編纂・戦国武将列伝（武勇伝解析ストーリー）</p>
             <p id="resComment" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
           </div>
 
-          <!-- 友達共有ボタン -->
+          <!-- 友達共有＆AIプロンプトコピーボタン -->
           <div class="mt-5 flex flex-wrap items-center justify-end gap-3">
+            <button type="button" id="copyAiPromptBtn" class="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-200 font-bold text-xs transition">
+              🤖 Geminiチャット用ガチ列伝プロンプトをコピー
+            </button>
             <button type="button" id="shareResultBtn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-black text-xs sm:text-sm shadow-lg transition">
               📤 友達に送る（査定結果＆共有コードをコピー）
             </button>
@@ -318,13 +367,13 @@
       <div class="sengoku-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-serif-jp font-bold text-base sm:text-lg text-amber-300">📜 共有武将名鑑</h2>
-          <p class="text-xs text-slate-400">全員の能力・順位・戦法・特性を一覧比較（LINEで届いたコードも即追加）</p>
+          <p class="text-xs text-slate-400">全員の能力・順位・戦法・特性・列伝を一覧比較</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="openImportBtn" class="px-3 py-1.5 rounded-lg bg-sky-600/30 hover:bg-sky-600/50 border border-sky-400/60 text-sky-200 text-xs font-bold transition">
             📥 友達の結果コードを取り込む
           </button>
-          <input type="text" id="rosterSearchInput" placeholder="武将名・戦法・特性で検索..." class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
+          <input type="text" id="rosterSearchInput" placeholder="武将名・戦法・特性・列伝で検索..." class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
           <select id="rosterSortSelect" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none">
             <option value="total">合計能力順</option>
             <option value="rank">クラス順位順（1位→43位）</option>
@@ -588,13 +637,14 @@
         pol: 73,
         total: 311,
         aiLevel: "A",
-        tactic: { name: "随変流（無双への憧憬）", stat: "武勇", eff1: "敵部隊兵力減少(80)", eff2: "自部隊防御上昇(30)", ct: "1000", officer: "立花宗茂", note: "ピンチや格上との大一番ほど武勇と知略が同時に跳ね上がる正攻法の突破戦法" },
+        loreTags: ["#文武両道", "#技術構築・アプリ自作", "#現場トラブル解決", "#4競技フィジカル"],
+        tactic: { name: "随変流", stat: "武勇", eff1: "敵部隊兵力減少(80)", eff2: "自部隊防御上昇(30)", ct: "1000", officer: "立花宗茂", note: "短CTで防御上昇を付与する万能戦法", reason: "武勇伝「立花宗茂敬愛×文武両道の正攻法突破」よりAI判定" },
         traits: [
-          { name: "築城名手（自作の兵法）", detail: "目標達成のために自らアプリを開発する仕組み化の才能（加藤清正・藤堂高虎固有）" },
-          { name: "修繕（電装の要）", detail: "電装班長として培った現場対応力とトラブルシューティング能力" },
-          { name: "西国無双（水陸百錬の剛腕）", detail: "水泳8年＋野球・サッカー・バドミントン経験と握力50kgのパワー（立花宗茂固有）" }
+          { name: "西国無双", detail: "敵撃破で一定時間体力最大（立花宗茂固有）", reason: "武勇伝判定：水泳8年・球技3種目・握力50kgの剛腕" },
+          { name: "築城名手", detail: "増築可能施設をLV2で新規建築可（加藤清正・藤堂高虎固有）", reason: "武勇伝判定：編入対策アプリを自ら開発する仕組み化の才能" },
+          { name: "修繕", detail: "所属城の耐久自然回復上昇（+30%〜+250%）", reason: "武勇伝判定：電装班長としての現場対応＆トラブル解決力" }
         ],
-        comment: "水陸4競技の身体能力と握力50kgの剛腕（武勇86）に加え、編入対策アプリを自作する論理的仕組み化力（知略84）を兼備する文武両道の突撃エース。",
+        comment: "水陸4競技の身体能力と握力50kgの剛腕（武勇86）に加え、目標達成のために編入対策アプリを自ら構築する論理的仕組み化力（知略84）を兼備。さらに電装班長として現場の危機を修繕する実務力も備えた文武両道の突撃エース。",
         updatedAt: 1700000001000
       }
     ];
@@ -619,18 +669,35 @@
     ];
 
     // =========================================================================
-    // 3. データ永続化＆GoogleサイトURL検出＆共有コード変換
+    // 3. 永続化・共有コード・APIキー管理
     // =========================================================================
-    const LOCAL_STORAGE_KEY = "sengoku_busho_sites_v1";
+    const LOCAL_STORAGE_KEY = "sengoku_busho_sites_v3";
+    const GEMINI_KEY_STORAGE = "sengoku_gemini_api_key";
+
     let rosterList = [];
     let currentAssessment = null;
     let currentRankingCat = "total";
+
+    function getGeminiApiKey() {
+      return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+    }
+
+    function updateAiStatusBadge() {
+      const badge = document.getElementById("aiEngineStatusBadge");
+      if (getGeminiApiKey()) {
+        badge.textContent = "✨ Gemini 3.8 Flash 直結AIモード有効";
+        badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/60";
+      } else {
+        badge.textContent = "内蔵文脈AI稼働中（APIキー不要）";
+        badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60";
+      }
+    }
 
     function detectPublicSiteUrl() {
       return location.protocol.startsWith("http") ? location.origin + location.pathname : "";
     }
 
-    // 共有コード由来の文字列をHTMLとして解釈させない
+    // 共有コードやAI応答の文字列をHTMLとして解釈させない
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
@@ -647,6 +714,10 @@
         }
       } catch (e) {}
       rosterList = [...PRESET_OFFICERS];
+      try {
+        const old = JSON.parse(localStorage.getItem("sengoku_busho_sites_v1") || "[]");
+        rosterList.push(...old.filter((o) => !PRESET_OFFICERS.some((p) => p.name === o.name)));
+      } catch (e) {}
       saveRoster();
     }
 
@@ -668,20 +739,9 @@
 
     function encodeSharePayload(item) {
       const compact = {
-        n: item.name,
-        t: item.title,
-        r: item.rank,
-        h: item.height,
-        s: item.sports,
-        o: item.role,
-        l: item.lea,
-        v: item.val,
-        i: item.intel,
-        p: item.pol,
-        a: item.aiLevel,
-        tc: item.tactic?.name || "表裏比興",
-        tr: (item.traits || []).map((x) => x.name),
-        c: item.comment || ""
+        n: item.name, t: item.title, r: item.rank, h: item.height, s: item.sports, o: item.role,
+        l: item.lea, v: item.val, i: item.intel, p: item.pol, a: item.aiLevel,
+        tc: item.tactic?.name || "義の采配", tr: (item.traits || []).map((x) => x.name), c: item.comment || ""
       };
       const bytes = new TextEncoder().encode(JSON.stringify(compact));
       let bin = "";
@@ -704,31 +764,25 @@
       const bytes = new Uint8Array(bin.length);
       for (let idx = 0; idx < bin.length; idx++) bytes[idx] = bin.charCodeAt(idx);
       const obj = JSON.parse(new TextDecoder().decode(bytes));
-      const foundTactic = TACTICS_DB.find((x) => obj.tc && obj.tc.includes(x.name)) || TACTICS_DB[26];
-      const traits = (obj.tr || []).map((tName) => {
+      const foundTactic = TACTICS_DB.find((x) => obj.tc && obj.tc.includes(x.name)) || TACTICS_DB[35];
+      const traits = (obj.tr || []).map((tName, idx) => {
         const u = UNIQUE_TRAITS_DB.find((x) => String(tName).includes(x.name));
         const g = GENERAL_TRAITS_DB.find((x) => String(tName).includes(x.name));
-        return { name: String(tName), detail: u ? u.eff : g ? g.eff : "共有武将特性" };
+        return {
+          name: String(tName),
+          detail: u ? `${u.eff}（${u.officer}固有）` : g ? g.eff : "共有武将特性",
+          reason: `第${idx + 1}枠：共有コード取込`
+        };
       });
-      const lea = Number(obj.l) || 70;
-      const val = Number(obj.v) || 70;
-      const intel = Number(obj.i) || 75;
-      const pol = Number(obj.p) || 70;
+      const lea = Number(obj.l) || 70, val = Number(obj.v) || 70, intel = Number(obj.i) || 75, pol = Number(obj.p) || 70;
       return {
-        name: obj.n || "不明武将",
-        title: obj.t || "新進気鋭の将",
-        rank: Number(obj.r) || 20,
-        height: Number(obj.h) || 170,
-        sports: obj.s || "none",
-        role: obj.o || "balanced",
-        lea, val, intel, pol,
-        total: lea + val + intel + pol,
-        aiLevel: ["S", "A", "B", "C", "D"].includes(obj.a) ? obj.a : "B",
-        tactic: foundTactic,
-        traits,
-        comment: obj.c || "共有コード経由で名鑑に登録された武将。",
-        breakdown: getRankTierInfo(Number(obj.r) || 20),
-        updatedAt: Date.now()
+        name: obj.n || "不明武将", title: obj.t || "新進気鋭の将", rank: Number(obj.r) || 20,
+        height: Number(obj.h) || 170, sports: obj.s || "none", role: obj.o || "balanced",
+        lea, val, intel, pol, total: lea + val + intel + pol, aiLevel: ["S", "A", "B", "C", "D"].includes(obj.a) ? obj.a : "B",
+        loreTags: ["#共有コード取込"],
+        tactic: { ...foundTactic, reason: "共有コード経由" },
+        traits, comment: obj.c || "共有コード経由で名鑑に登録された武将。",
+        breakdown: getRankTierInfo(Number(obj.r) || 20), updatedAt: Date.now()
       };
     }
 
@@ -749,7 +803,7 @@
     }
 
     // =========================================================================
-    // 4. 順位比重強化＆自動判定アルゴリズム
+    // 4. 武勇伝・自然言語ストーリー解析AIエンジン（Semantic Lore Analyzer）
     // =========================================================================
     function getRankTierInfo(rank) {
       const r = Math.max(1, Math.min(43, Number(rank) || 22));
@@ -761,34 +815,355 @@
       return { tier: "下位層（36〜43位/43）", intBonus: -7, intFloor: 45, intCap: 68, polBonus: -6, polFloor: 48, leaBonus: -2, aiBoost: -1 };
     }
 
-    function detectBioFeats(bioText) {
-      const text = (bioText || "").toLowerCase();
-      const countHits = (kws) => kws.filter((k) => text.includes(k)).length;
-      return {
-        intelHits: countHits(["開発", "アプリ", "プログラミング", "情報", "偏差値", "数学", "将棋", "チェス", "全国", "受賞", "研究", "設計", "解析", "ai", "優勝", "toeic", "パラド"]),
-        adminHits: countHits(["生徒会", "委員長", "会計", "書記", "資格", "簿記", "継続", "皆勤", "運営", "マネージャー"]),
-        leadHits: countHits(["部長", "キャプテン", "リーダー", "主将", "代表", "団長", "統括", "班長"]),
-        valorHits: countHits(["武道", "空手", "柔道", "剣道", "ボクシング", "県大会", "全国大会", "筋トレ", "陸上", "サッカー", "野球", "バスケ", "テニス", "水泳", "握力"])
+    // 武勇伝の文章を文単位で解析し、文脈スコア・根拠フレーズ・タグを抽出するAI関数
+    function analyzeLoreStory(bioText) {
+      const raw = (bioText || "").trim();
+      const sentences = raw.split(/[。\n！!？?]+/).map((s) => s.trim()).filter(Boolean);
+
+      const axes = {
+        clutch_reversal: { score: 0, tag: "#逆境大逆転・修羅場", kws: ["逆転", "クラッチ", "1v", "劣勢", "ピンチ", "土壇場", "負けそう", "絶体絶命", "最後まで", "諦め", "奇跡", "一撃"], evidence: "" },
+        rival_slayer:    { score: 0, tag: "#宿敵撃破・下克上", kws: ["宿敵", "ライバル", "勝った", "撃破", "倒した", "抜き", "最高", "1位", "一位", "優勝", "最優秀", "全国", "近畿", "県大会", "突破"], evidence: "" },
+        tech_architect:  { score: 0, tag: "#開発構築・仕組み化", kws: ["開発", "アプリ", "プログラミング", "情報", "設計", "建築", "ai", "コード", "システム", "電装", "ロボット", "自作", "自動化", "効率"], evidence: "" },
+        grand_strategist:{ score: 0, tag: "#盤面支配・戦略頭脳", kws: ["将棋", "チェス", "麻雀", "パラド", "戦略", "カード", "ボードゲーム", "パズル", "囲碁", "偏差値", "数学", "研究", "解析", "論理"], evidence: "" },
+        eccentric_genius:{ score: 0, tag: "#二面性・天才肌ギャップ", kws: ["苦手", "皆無", "放棄", "捨て", "サボ", "切り替え", "ピアノ", "音楽", "デザイン", "デザコン", "イラスト", "絵", "芸術", "独特", "マイペース", "だが", "のに", "けれど"], evidence: "" },
+        commander_bond:  { score: 0, tag: "#統率カリスマ・人望", kws: ["部長", "キャプテン", "リーダー", "主将", "代表", "団長", "統括", "班長", "生徒会", "委員長", "まとめた", "相談", "信頼", "仲間"], evidence: "" },
+        martial_prowess: { score: 0, tag: "#武道格闘・肉体鍛錬", kws: ["ボクシング", "空手", "柔道", "剣道", "武道", "拳闘", "ストレート", "筋トレ", "握力", "水泳", "陸上", "サッカー", "野球", "バスケ", "テニス", "卓球", "バドミントン", "弓道"], evidence: "" },
+        diligent_admin:  { score: 0, tag: "#鉄壁実務・継続力", kws: ["継続", "毎日", "コツコツ", "皆勤", "資格", "簿記", "toeic", "英検", "漢検", "会計", "書記", "運営", "マネージャー", "準備"], evidence: "" }
       };
+
+      sentences.forEach((sent) => {
+        const lower = sent.toLowerCase();
+        Object.values(axes).forEach((ax) => {
+          let hits = 0;
+          ax.kws.forEach((kw) => {
+            if (lower.includes(kw)) hits++;
+          });
+          if (hits > 0) {
+            ax.score += hits * 10 + (sent.length >= 15 ? 4 : 0);
+            if (!ax.evidence || sent.length > ax.evidence.length) {
+              ax.evidence = sent.length > 34 ? sent.slice(0, 34) + "…" : sent;
+            }
+          }
+        });
+      });
+
+      // 逆接接続詞（「計画は苦手だが〜」「小柄だが〜」）が含まれると天才肌・ギャップ度を加点
+      if (/だが|のに|けれど|一方で|反面/.test(raw)) {
+        axes.eccentric_genius.score += 12;
+      }
+
+      const activeTags = Object.values(axes)
+        .filter((a) => a.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4)
+        .map((a) => a.tag);
+
+      if (activeTags.length === 0) activeTags.push("#標準適性査定");
+
+      return { axes, activeTags, sentences, raw };
     }
 
-    function computeAssessment(payload) {
+    function computeSignatureHash(name, answers) {
+      let h = 0;
+      for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 10007;
+      Object.keys(answers).forEach((k, idx) => {
+        h = (h + answers[k] * (idx + 7) * 13) % 10007;
+      });
+      return h;
+    }
+
+    // 武勇伝の文脈スコアを最優先に反映して全45種から固有戦法を選出
+    function selectTacticFromLore({ lea, val, intel, pol, rank, height, sports, role, answers, lore, sigHash }) {
+      const ax = lore.axes;
+      const candidates = TACTICS_DB.map((tac, idx) => {
+        let score = tac.stat === "知略" ? intel * 0.6 : val * 0.6;
+        let reason = "";
+
+        switch (tac.name) {
+          case "釣り野伏":
+            if (ax.clutch_reversal.score > 0) {
+              score += 55 + ax.clutch_reversal.score * 0.5;
+              reason = `武勇伝「${ax.clutch_reversal.evidence}」に見られる絶体絶命からの大逆転劇より判定`;
+            }
+            break;
+          case "鬼島津":
+            if (ax.clutch_reversal.score > 0 && ax.martial_prowess.score > 0) {
+              score += 56;
+              reason = `武勇伝「${ax.clutch_reversal.evidence}」の劣勢爆発力×格闘センスより判定`;
+            }
+            break;
+          case "表裏比興":
+            if (intel >= 84 && rank <= 6) {
+              score += 48 + ax.grand_strategist.score * 0.3;
+              reason = `43人中${rank}位の知略と先読みの軍略から判定`;
+            }
+            break;
+          case "十面埋伏":
+            if (ax.grand_strategist.score >= 15) {
+              score += 54;
+              reason = `武勇伝「${ax.grand_strategist.evidence}」の盤面支配・戦略眼より判定`;
+            }
+            break;
+          case "啄木鳥":
+            if (ax.grand_strategist.score >= 10 && answers.q12 >= 4) {
+              score += 48;
+              reason = `武勇伝「${ax.grand_strategist.evidence}」と裏をかく奇襲思考より判定`;
+            }
+            break;
+          case "計数の才":
+            if (ax.tech_architect.score >= 10 || ax.grand_strategist.score >= 12) {
+              score += 52;
+              const ev = ax.tech_architect.evidence || ax.grand_strategist.evidence;
+              reason = `武勇伝「${ev}」の数理・論理構造解析力より判定`;
+            }
+            break;
+          case "決死の心得":
+            if (ax.tech_architect.score >= 10 && pol >= 70) {
+              score += 48;
+              reason = `武勇伝「${ax.tech_architect.evidence}」の現場設計・開発構築力より判定`;
+            }
+            break;
+          case "美濃の蝮":
+          case "平蜘蛛":
+            if (ax.eccentric_genius.score >= 14) {
+              score += 54;
+              reason = `武勇伝「${ax.eccentric_genius.evidence}」の型破りな二面性と鋭い洞察より判定`;
+            }
+            break;
+          case "海道一":
+            if (ax.eccentric_genius.score >= 10 && /ピアノ|音楽|デザイン|絵|美術/.test(lore.raw)) {
+              score += 54;
+              reason = `武勇伝「${ax.eccentric_genius.evidence}」の芸術的素養と教養より判定`;
+            }
+            break;
+          case "井伊の赤鬼":
+            if (height <= 164 && val >= 78) {
+              score += 55;
+              reason = `身長${height}cmの機動力と鋭い踏み込みから全戦法最速の電撃戦法を判定`;
+            }
+            break;
+          case "公方之太刀":
+            if (ax.martial_prowess.score >= 12 && val >= 80) {
+              score += 54;
+              reason = `武勇伝「${ax.martial_prowess.evidence}」の武道・格闘技術より判定`;
+            }
+            break;
+          case "蜻蛉切":
+            if (val >= 86 && height >= 170) {
+              score += 50;
+              reason = `圧倒的武勇（${val}）と恵まれた体格による正統派一撃必殺戦法`;
+            }
+            break;
+          case "軍神":
+            if (val >= 87 && rank <= 12) {
+              score += 52;
+              reason = `規格外の武勇（${val}）と上位成績を兼備する戦場の天才として判定`;
+            }
+            break;
+          case "新生":
+            if (ax.commander_bond.score >= 12 && lea >= 80) {
+              score += 54;
+              reason = `武勇伝「${ax.commander_bond.evidence}」のカリスマ統率力より判定`;
+            }
+            break;
+          case "千成瓢箪":
+            if (ax.commander_bond.score >= 10 && answers.q4 >= 4) {
+              score += 48;
+              reason = `武勇伝「${ax.commander_bond.evidence}」の周囲を巻き込む人望より判定`;
+            }
+            break;
+          case "百万一心":
+            if (ax.diligent_admin.score >= 12 && pol >= 76) {
+              score += 52;
+              reason = `武勇伝「${ax.diligent_admin.evidence}」の徹底した継続・実務力より判定`;
+            }
+            break;
+          case "六文銭":
+            if (ax.rival_slayer.score >= 12 && val >= 80) {
+              score += 52;
+              reason = `武勇伝「${ax.rival_slayer.evidence}」の強敵に挑み打ち勝つ突破力より判定`;
+            }
+            break;
+          case "不撓不屈":
+            if (answers.q7 === 5 && val >= 74) {
+              score += 45;
+              reason = `逆境や強敵の前でこそ闘志が湧く不屈の精神より判定`;
+            }
+            break;
+          case "随変流":
+            if (val >= 78 && intel >= 76) {
+              score += 44;
+              reason = `文武両道のバランスと柔軟な戦況対応力より判定`;
+            }
+            break;
+          case "天の時":
+            if (intel >= 82 && rank <= 10) {
+              score += 44;
+              reason = `一桁〜上位の論理思考と素早い状況判断より判定`;
+            }
+            break;
+          case "智の一矢":
+            if (intel >= 76 && pol >= 76) {
+              score += 42;
+              reason = `知略（${intel}）と政務（${pol}）の両立による堅実参謀型として判定`;
+            }
+            break;
+          case "独眼竜":
+            if (lea >= 78 && val >= 76) {
+              score += 43;
+              reason = `統率力（${lea}）と攻めの行動力（${val}）を兼ね備える指揮官として判定`;
+            }
+            break;
+          case "義の采配":
+            if (intel >= 72 && pol >= 72) {
+              score += 38;
+              reason = `合理的な判断と実務遂行力のバランスより判定`;
+            }
+            break;
+        }
+
+        const tieBreaker = ((sigHash + idx * 17) % 9) * 0.55;
+        return {
+          ...tac,
+          finalScore: score + tieBreaker,
+          reason: reason || `${tac.stat}適性（${tac.stat === "知略" ? intel : val}）×回答傾向からAI選出`
+        };
+      });
+
+      candidates.sort((a, b) => b.finalScore - a.finalScore);
+      return candidates[0];
+    }
+
+    // 武勇伝の文脈とエピソードを直接根拠にして特性3枠を選出
+    function selectTraitsFromLore({ lea, val, intel, pol, rank, height, sports, role, answers, lore, sigHash }) {
+      const ax = lore.axes;
+      const usedNames = new Set();
+
+      const makeTrait = (name, reason) => {
+        usedNames.add(name);
+        const u = UNIQUE_TRAITS_DB.find((x) => x.name === name);
+        const g = GENERAL_TRAITS_DB.find((x) => x.name === name);
+        return {
+          name,
+          detail: u ? `${u.eff}（${u.officer}固有）` : g ? g.eff : "特殊戦国特性",
+          reason
+        };
+      };
+
+      const traits = [];
+
+      // --- 第1枠：武勇伝の「最大のハイライト・強み」からAI判定 ---
+      if (ax.clutch_reversal.score >= 10) {
+        const pick = val >= 84 ? "鬼島津" : "捨て奸";
+        traits.push(makeTrait(pick, `武勇伝判定：「${ax.clutch_reversal.evidence}」の逆境逆転劇より`));
+      } else if (ax.tech_architect.score >= 10) {
+        traits.push(makeTrait("築城名手", `武勇伝判定：「${ax.tech_architect.evidence}」の自作・仕組み化実績より`));
+      } else if (ax.grand_strategist.score >= 12) {
+        const pick = rank <= 8 ? "天下の智" : "深謀";
+        traits.push(makeTrait(pick, `武勇伝判定：「${ax.grand_strategist.evidence}」の戦略頭脳より`));
+      } else if (ax.commander_bond.score >= 10) {
+        const pick = rank <= 8 ? "人は城" : "人たらし";
+        traits.push(makeTrait(pick, `武勇伝判定：「${ax.commander_bond.evidence}」の統率・人望逸話より`));
+      } else if (ax.rival_slayer.score >= 10) {
+        const pick = rank <= 8 ? "連歌百韻" : "無傷之誇";
+        traits.push(makeTrait(pick, `武勇伝判定：「${ax.rival_slayer.evidence}」の宿敵撃破・実績より`));
+      } else {
+        // 武勇伝が短い場合は順位×最高能力で格付け特性を選出
+        const maxStat = Math.max(lea, val, intel, pol);
+        const fallback1 =
+          rank <= 3 ? "謀神" :
+          rank <= 8 ? (maxStat === val ? "西国無双" : "天下の智") :
+          rank <= 15 ? (maxStat === val ? "瓶割り" : "深謀") :
+          (maxStat === val ? "一番槍" : maxStat === lea ? "盛名" : "一所懸命");
+        traits.push(makeTrait(fallback1, `序列・能力判定：43人中${rank}位の実力水準より`));
+      }
+
+      // --- 第2枠：武勇伝の「二面性・ギャップ・特技」からAI判定 ---
+      if (ax.eccentric_genius.score >= 10 && !usedNames.has("傾奇者")) {
+        traits.push(makeTrait("傾奇者", `ギャップ判定：「${ax.eccentric_genius.evidence}」の型破りな二面性より`));
+      } else if (/ピアノ|音楽|デザイン|絵|美術|書道/.test(lore.raw) && !usedNames.has("数奇")) {
+        traits.push(makeTrait("数奇", `特技判定：芸術・文化的素養を兼ね備える風流さより`));
+      } else if (ax.martial_prowess.score >= 10 && !usedNames.has("剣客")) {
+        const pick = /水泳|海/.test(lore.raw) ? "遮那王" : /弓道|射撃|バスケ/.test(lore.raw) ? "遠当て" : "剣客";
+        traits.push(makeTrait(pick, `武勇伝判定：「${ax.martial_prowess.evidence}」の競技技術より`));
+      } else if (ax.diligent_admin.score >= 10 && !usedNames.has("能吏")) {
+        traits.push(makeTrait("能吏", `実務判定：「${ax.diligent_admin.evidence}」の継続・管理能力より`));
+      } else if (ax.tech_architect.score >= 10 && !usedNames.has("方円の器")) {
+        traits.push(makeTrait("方円の器", `構築判定：「${ax.tech_architect.evidence}」の設計力より`));
+      } else if (ax.rival_slayer.score >= 10 && !usedNames.has("深謀")) {
+        traits.push(makeTrait("深謀", `勝負勘判定：「${ax.rival_slayer.evidence}」の勝ち切る力より`));
+      } else {
+        const pool2 = role === "strategist" ? ["方円の器", "策謀"] : role === "commander" ? ["武門棟梁", "鯰尾兜"] : role === "vanguard" ? ["血気", "猪武者"] : ["作事", "修繕"];
+        const chosen2 = pool2.find((n) => !usedNames.has(n)) || "作事";
+        traits.push(makeTrait(chosen2, `役割適性（${role}）×回答傾向よりAI判定`));
+      }
+
+      // --- 第3枠：体格（身長）・戦闘スタイル・弱点カバーからAI判定 ---
+      let pool3 = [];
+      let reason3 = "";
+      if (height <= 163) {
+        pool3 = val >= 76 ? ["赤備え", "蒼き狼", "鬼半蔵"] : ["地の利", "小豆の袋", "伊忍道"];
+        reason3 = `体格・戦術判定：身長${height}cmの機動力を活かした立ち回りより`;
+      } else if (height >= 176) {
+        pool3 = val >= 76 ? ["鬼真壁", "怪力無双", "攻勢"] : ["鉄壁", "牢固", "稲光"];
+        reason3 = `体格・戦術判定：身長${height}cmのリーチ・存在感より`;
+      } else if (answers.q7 === 5) {
+        pool3 = ["七難八苦", "不惜身命", "白頭刑部"];
+        reason3 = `気質判定：ピンチや強敵ほど闘志が燃える逆境耐性より`;
+      } else if (sports === "none") {
+        pool3 = ["老當益壮", "自衛", "夜叉美濃"];
+        reason3 = `スタイル判定：無理な肉弾戦を避け知略・防衛で戦う姿勢より`;
+      } else {
+        pool3 = ["百戦錬磨", "鬼左近", "用兵", "堅陣"];
+        reason3 = `総合戦術判定：攻守の切り替えと連携力より`;
+      }
+      const chosen3 = pool3.find((n) => !usedNames.has(n)) || "牢固";
+      traits.push(makeTrait(chosen3, reason3));
+
+      return traits;
+    }
+
+    // 武勇伝のエピソードを織り込んだ戦国風列伝を自動生成
+    function generateLoreChronicle({ name, rank, lea, val, intel, pol, tactic, traits, lore }) {
+      const topSnippet = lore.sentences[0] ? `「${lore.sentences[0].slice(0, 42)}${lore.sentences[0].length > 42 ? "…" : ""}」との逸話を持つ` : "";
+      const traitNames = traits.map((t) => `『${t.name}』`).join("・");
+      const maxStatLabel =
+        Math.max(lea, val, intel, pol) === intel ? `知略${intel}` :
+        Math.max(lea, val, intel, pol) === val ? `武勇${val}` :
+        Math.max(lea, val, intel, pol) === lea ? `統率${lea}` : `政務${pol}`;
+
+      return (
+        `${topSnippet}43人中${rank}位の実力者。` +
+        `${maxStatLabel}を軸に、AIが武勇伝の文脈から固有戦法『${tactic.name}』と特性${traitNames}を抽出。` +
+        `${lore.activeTags.includes("#二面性・天才肌ギャップ") ? "日常の枠に収まらない独特の二面性と爆発力を秘め、" : ""}` +
+        `${lore.activeTags.includes("#逆境大逆転・修羅場") ? "土壇場の劣勢を一撃でひっくり返す勝負強さで戦場を沸かせる。" : "ここ一番の局面で確かな存在感を放つ注目株である。"}`
+      );
+    }
+
+    function computeLocalSemanticAssessment(payload) {
       const { name, title, rank, height, sports, role, bio, answers } = payload;
       const tier = getRankTierInfo(rank);
-      const feats = detectBioFeats(bio);
+      const lore = analyzeLoreStory(bio);
+      const sigHash = computeSignatureHash(name, answers);
 
       const sumLea = answers.q1 + answers.q2 + answers.q3 + answers.q4;
       const sumVal = answers.q5 + answers.q6 + answers.q7 + answers.q8;
       const sumInt = answers.q9 + answers.q10 + answers.q11 + answers.q12;
       const sumPol = answers.q13 + answers.q14 + answers.q15 + answers.q16;
 
-      let lea = Math.round(48 + (sumLea - 4) * 1.85 + tier.leaBonus + feats.leadHits * 2.5);
+      // 武勇伝スコアも能力値に現実的な範囲で反映
+      const loreLeaBonus = Math.min(4, Math.floor(lore.axes.commander_bond.score / 10));
+      const loreValBonus = Math.min(5, Math.floor((lore.axes.martial_prowess.score + lore.axes.clutch_reversal.score) / 12));
+      const loreIntBonus = Math.min(4, Math.floor((lore.axes.tech_architect.score + lore.axes.grand_strategist.score) / 12));
+      const lorePolBonus = Math.min(4, Math.floor(lore.axes.diligent_admin.score / 10));
+
+      let lea = Math.round(48 + (sumLea - 4) * 1.85 + tier.leaBonus + loreLeaBonus);
       if (role === "commander") lea += 4;
 
-      let val = Math.round(46 + (sumVal - 4) * 1.9 + feats.valorHits * 2);
+      let val = Math.round(46 + (sumVal - 4) * 1.9 + loreValBonus);
       if (role === "vanguard") val += 4;
       if (height >= 178) val += 2;
-      if (height <= 161) val += 1;
+      if (height <= 161) val -= 3;
 
       let valCap = 95;
       if (sports === "none") valCap = 77;
@@ -798,16 +1173,14 @@
 
       const selfIntBase = 54 + (sumInt - 4) * 1.25;
       const roleIntBonus = role === "strategist" ? 2 : 0;
-      const featIntBonus = Math.min(4, feats.intelHits * 1.5);
-      let intel = Math.round(selfIntBase + tier.intBonus + roleIntBonus + featIntBonus);
+      let intel = Math.round(selfIntBase + tier.intBonus + roleIntBonus + loreIntBonus);
 
-      const effectiveIntCap = feats.intelHits >= 2 ? Math.min(99, tier.intCap + 3) : tier.intCap;
+      const effectiveIntCap = loreIntBonus >= 2 ? Math.min(99, tier.intCap + 3) : tier.intCap;
       intel = Math.max(tier.intFloor, Math.min(effectiveIntCap, intel));
 
       const selfPolBase = 54 + (sumPol - 4) * 1.35;
       const rolePolBonus = role === "admin" ? 3 : 0;
-      const featPolBonus = Math.min(4, feats.adminHits * 1.5);
-      let pol = Math.round(selfPolBase + tier.polBonus + rolePolBonus + featPolBonus);
+      let pol = Math.round(selfPolBase + tier.polBonus + rolePolBonus + lorePolBonus);
       pol = Math.max(tier.polFloor, Math.min(96, pol));
 
       const clamp = (n) => Math.max(45, Math.min(99, Math.round(n)));
@@ -825,42 +1198,20 @@
       else if (effectiveTotalForAi >= 245) aiLevel = "C";
       else aiLevel = "D";
 
-      let selectedTactic = TACTICS_DB[26];
-      if (intel >= 86 && rank <= 5) selectedTactic = TACTICS_DB.find((t) => t.name === "表裏比興");
-      else if (intel >= 83 && rank <= 8) selectedTactic = TACTICS_DB.find((t) => t.name === "天の時");
-      else if (intel >= 79 && role === "strategist") selectedTactic = TACTICS_DB.find((t) => t.name === "水の如し");
-      else if (intel >= 76 && pol >= 78) selectedTactic = TACTICS_DB.find((t) => t.name === "智の一矢");
-      else if (val >= 84) selectedTactic = TACTICS_DB.find((t) => t.name === "蜻蛉切");
-      else if (val >= 78 && height <= 162) selectedTactic = TACTICS_DB.find((t) => t.name === "井伊の赤鬼");
-      else if (lea >= 82) selectedTactic = TACTICS_DB.find((t) => t.name === "独眼竜");
-      else if (pol >= 80) selectedTactic = TACTICS_DB.find((t) => t.name === "百万一心");
-      else selectedTactic = TACTICS_DB.find((t) => t.name === "義の采配");
-
-      const pickedTraits = [];
-      if (rank <= 3) pickedTraits.push({ name: "連歌百韻", detail: "施設・政策・具申期間50%短縮＆全具申可能（明智光秀固有）" });
-      else if (rank <= 8) pickedTraits.push({ name: "天下の智", detail: "敵要所・重要設備の初回制圧時に全敵部隊体力-50%（小早川隆景固有）" });
-      else if (rank <= 15) pickedTraits.push({ name: "深謀", detail: "調略成功率+20%・暗躍と重複（片倉小十郎固有）" });
-      else pickedTraits.push({ name: "一所懸命", detail: "同一城の郡の集落掌握速度上昇（LV1:+10%〜LV5:+30%）" });
-
-      if (feats.intelHits >= 1 || role === "strategist") pickedTraits.push({ name: "築城名手", detail: "増築可能な城下施設をLV2で新規建築可能（加藤清正・藤堂高虎固有）" });
-      else if (lea >= 80) pickedTraits.push({ name: "一番槍", detail: "戦場で一番槍をとると自部隊の攻撃+15（伊達成実ほか固有）" });
-      else pickedTraits.push({ name: "作事", detail: "城下施設の建設効率上昇（LV1:+15%〜LV5:+50%）" });
-
-      if (height <= 162) pickedTraits.push({ name: "地の利", detail: "小柄な体格を活かした機動力。自主要所襲撃時に機動+20" });
-      else if (sports === "none") pickedTraits.push({ name: "老當益壮", detail: "無理な突撃を避け移動中でも体力回復可能（朝倉宗滴固有）" });
-      else pickedTraits.push({ name: "七難八苦", detail: "残兵力30%以下で戦法ゲージ回復速度2倍（山中鹿之介固有）" });
+      const selectedTactic = selectTacticFromLore({ lea, val, intel, pol, rank, height, sports, role, answers, lore, sigHash });
+      const pickedTraits = selectTraitsFromLore({ lea, val, intel, pol, rank, height, sports, role, answers, lore, sigHash });
 
       const autoTitle =
+        lore.axes.clutch_reversal.score >= 12 ? "逆転無双の風雲児" :
+        lore.axes.tech_architect.score >= 12 ? "理と構築の軍師" :
+        lore.axes.eccentric_genius.score >= 14 ? "異彩を放つ傾奇者" :
         rank <= 3 ? "西播磨の神童" :
         rank <= 8 ? "一桁の鬼謀軍師" :
+        (height <= 162 && val >= 80) ? "小兵神速の猛将" :
         val >= 85 ? "一騎当千の猛将" :
-        intel >= 80 ? "理知の参謀" :
-        lea >= 80 ? "頼れる大将器" : "新進気鋭の若武者";
+        intel >= 80 ? "理知の参謀" : "新進気鋭の若武者";
 
-      const comment =
-        `43人中${rank}位（${tier.tier}）の客観成績を軸に自動査定。` +
-        `知略は自己評価素点（${Math.round(selfIntBase)}）に順位補正（${tier.intBonus >= 0 ? "+" + tier.intBonus : tier.intBonus}）${featIntBonus > 0 ? `＋実績補正(+${featIntBonus})` : ""}を反映し「${intel}」と算出。` +
-        `${rank <= 8 ? "一桁順位の確かな地頭力が光り、軍師・参謀枠として一線級の活躍が期待できる。" : rank <= 15 ? "上位圏の思考力と実績を備え、一桁勢を脅かす実力者。" : "実務と順位を積み上げることでさらなる飛躍が見込める。"}`;
+      const comment = generateLoreChronicle({ name, rank, lea, val, intel, pol, tactic: selectedTactic, traits: pickedTraits, lore });
 
       return {
         name,
@@ -870,6 +1221,8 @@
         sports,
         role,
         lea, val, intel, pol, total, aiLevel,
+        loreTags: lore.activeTags,
+        engineUsed: "内蔵文脈AIエンジン",
         tactic: selectedTactic,
         traits: pickedTraits,
         comment,
@@ -879,7 +1232,95 @@
     }
 
     // =========================================================================
-    // 5. UI描画・イベント処理
+    // 5. Gemini API 直結ガチ査定（APIキー設定時のみ実行・失敗時は自動フォールバック）
+    // =========================================================================
+    async function callGeminiDirectAssessment(payload, baseResult, apiKey) {
+      const tacticNames = TACTICS_DB.map((t) => `${t.name}(${t.stat}:${t.eff1}/${t.eff2})`).join(", ");
+      const traitNames = [
+        ...UNIQUE_TRAITS_DB.map((u) => `${u.name}(${u.eff})`),
+        ...GENERAL_TRAITS_DB.map((g) => `${g.name}(${g.eff})`)
+      ].join(", ");
+
+      const prompt = `あなたは『信長の野望・新生PK』の武将査定官です。以下の人物の武勇伝・エピソード・客観データを精読し、最適な固有戦法1つ、特性3つ、異名、武勇伝タグ、戦国風列伝をJSONで出力してください。
+制約：
+- tacticName は必ず次の実在戦法名から1つ完全一致で選ぶこと: [${tacticNames}]
+- traits は必ず次の実在特性名から重複なく3つ完全一致で選ぶこと: [${traitNames}]
+- 武勇伝のエピソードと特性・戦法の選定理由を具体的に結びつけること。
+
+対象人物データ:
+名前: ${payload.name}
+クラス順位: ${payload.rank}位 / 43人中
+身長: ${payload.height}cm
+運動歴: ${payload.sports}
+役割: ${payload.role}
+算出能力値: 統率${baseResult.lea} / 武勇${baseResult.val} / 知略${baseResult.intel} / 政務${baseResult.pol}
+武勇伝・エピソード: ${payload.bio || "特記なし"}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                title: { type: "STRING" },
+                loreTags: { type: "ARRAY", items: { type: "STRING" } },
+                tacticName: { type: "STRING" },
+                tacticReason: { type: "STRING" },
+                traits: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      name: { type: "STRING" },
+                      reason: { type: "STRING" }
+                    },
+                    required: ["name", "reason"]
+                  }
+                },
+                chronicle: { type: "STRING" }
+              },
+              required: ["title", "loreTags", "tacticName", "tacticReason", "traits", "chronicle"]
+            }
+          }
+        })
+      });
+
+      if (!res.ok) throw new Error("API error");
+      const data = await res.json();
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) throw new Error("Empty response");
+      const aiObj = JSON.parse(rawJson);
+
+      const matchedTactic = TACTICS_DB.find((t) => t.name === aiObj.tacticName) || baseResult.tactic;
+      const mappedTraits = (aiObj.traits || []).slice(0, 3).map((tr, i) => {
+        const u = UNIQUE_TRAITS_DB.find((x) => x.name === tr.name);
+        const g = GENERAL_TRAITS_DB.find((x) => x.name === tr.name);
+        if (!u && !g) return baseResult.traits[i];
+        return {
+          name: tr.name,
+          detail: u ? `${u.eff}（${u.officer}固有）` : g.eff,
+          reason: `GeminiAI判定：${tr.reason}`
+        };
+      });
+      while (mappedTraits.length < 3) mappedTraits.push(baseResult.traits[mappedTraits.length]);
+
+      return {
+        ...baseResult,
+        title: payload.title || aiObj.title || baseResult.title,
+        loreTags: Array.isArray(aiObj.loreTags) && aiObj.loreTags.length > 0 ? aiObj.loreTags : baseResult.loreTags,
+        engineUsed: "✨ Gemini 3.8 Flash 直結AI",
+        tactic: { ...matchedTactic, reason: `GeminiAI判定：${aiObj.tacticReason}` },
+        traits: mappedTraits,
+        comment: aiObj.chronicle || baseResult.comment
+      };
+    }
+
+    // =========================================================================
+    // 6. UI描画・イベント処理
     // =========================================================================
     function getGrade(val) {
       if (val >= 90) return { label: "S", cls: "rank-s" };
@@ -894,7 +1335,7 @@
       box.textContent = msg;
       box.classList.remove("hidden");
       clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.add("hidden"), 3500);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 3800);
     }
 
     function renderQuestions() {
@@ -941,10 +1382,7 @@
       [0.25, 0.5, 0.75, 1.0].forEach((ratio) => {
         const r = maxR * ratio;
         ctx.beginPath();
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx + r, cy);
-        ctx.lineTo(cx, cy + r);
-        ctx.lineTo(cx - r, cy);
+        ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy);
         ctx.closePath();
         ctx.strokeStyle = ratio === 1.0 ? "rgba(245, 158, 11, 0.45)" : "rgba(148, 163, 184, 0.22)";
         ctx.lineWidth = ratio === 1.0 ? 1.5 : 1;
@@ -1000,6 +1438,7 @@
       const aiBadge = document.getElementById("resAiBadge");
       aiBadge.textContent = `AIレベル：${res.aiLevel}`;
       aiBadge.className = `px-2.5 py-0.5 rounded-md text-xs font-black rank-${res.aiLevel.toLowerCase()}`;
+      document.getElementById("resEngineUsedBadge").textContent = res.engineUsed || "AI武勇伝解析完了";
 
       document.getElementById("resTitle").textContent = `【${res.title}】`;
       document.getElementById("resName").textContent = res.name;
@@ -1008,6 +1447,10 @@
       const bd = res.breakdown || getRankTierInfo(res.rank);
       const intBonusStr = bd.intBonus >= 0 ? `+${bd.intBonus}` : `${bd.intBonus}`;
       const polBonusStr = bd.polBonus >= 0 ? `+${bd.polBonus}` : `${bd.polBonus}`;
+      const tagsHtml = (res.loreTags || [])
+        .map((tg) => `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[11px] font-bold">${esc(tg)}</span>`)
+        .join(" ");
+
       document.getElementById("resBreakdownBox").innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-bold text-amber-300">📊 順位評価区分：${bd.tierLabel}</span>
@@ -1015,6 +1458,10 @@
             知略順位補正：<strong class="text-sky-300">${intBonusStr}</strong>（帯域上限 ${bd.effectiveIntCap || bd.intCap}） /
             政務順位補正：<strong class="text-emerald-300">${polBonusStr}</strong>
           </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800">
+          <span class="text-[11px] text-slate-400 mr-1">🧠 AI抽出ファクター：</span>
+          ${tagsHtml}
         </div>
       `;
 
@@ -1040,12 +1487,14 @@
       document.getElementById("resTacticMeta").textContent = `${res.tactic.stat}依存 / CT ${res.tactic.ct}`;
       document.getElementById("resTacticEffect").textContent = `${res.tactic.eff1} ／ ${res.tactic.eff2}`;
       document.getElementById("resTacticNote").textContent = res.tactic.note;
+      document.getElementById("resTacticReason").textContent = `🎯 ${res.tactic.reason || "武勇伝・適性より判定"}`;
 
       document.getElementById("resTraitsList").innerHTML = res.traits
         .map((tr) => `
           <div class="bg-slate-950/80 px-3 py-2 rounded-lg border border-slate-800">
             <p class="text-xs font-bold text-amber-200">◆ ${esc(tr.name)}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">${esc(tr.detail)}</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">${esc(tr.detail)}</p>
+            <p class="text-[10px] text-amber-300/85 mt-1">↳ ${esc(tr.reason)}</p>
           </div>
         `).join("");
 
@@ -1053,8 +1502,20 @@
       sec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    document.getElementById("assessForm").addEventListener("submit", (e) => {
+    // 例文ヒント挿入ボタン
+    document.querySelectorAll(".lore-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ta = document.getElementById("inputBio");
+        const cur = ta.value.trim();
+        ta.value = cur ? `${cur}\n${btn.dataset.snippet}` : btn.dataset.snippet;
+        ta.focus();
+      });
+    });
+
+    // 査定フォーム送信
+    document.getElementById("assessForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = document.getElementById("submitAssessBtn");
       const answers = {};
       QUESTIONS.forEach((q) => {
         const checked = document.querySelector(`input[name="${q.id}"]:checked`);
@@ -1072,12 +1533,49 @@
         answers
       };
 
-      const res = computeAssessment(payload);
-      upsertRosterItem(res);
-      displayAssessmentResult(res);
-      showToast(`「${res.name}」の自動査定が完了し、名鑑に登録しました！`);
+      submitBtn.disabled = true;
+      submitBtn.textContent = "🧠 AIが武勇伝を精読・査定中...";
+
+      let finalResult = computeLocalSemanticAssessment(payload);
+      const apiKey = getGeminiApiKey();
+
+      if (apiKey) {
+        try {
+          finalResult = await callGeminiDirectAssessment(payload, finalResult, apiKey);
+        } catch (err) {
+          showToast("Gemini API接続に失敗したため、内蔵文脈AIエンジンで査定しました。");
+        }
+      }
+
+      upsertRosterItem(finalResult);
+      displayAssessmentResult(finalResult);
+      submitBtn.disabled = false;
+      submitBtn.textContent = "🧠 武勇伝からAIガチ査定を実行する";
+      showToast(`「${finalResult.name}」のAI武勇伝査定が完了し、名鑑に登録しました！`);
     });
 
+    // Geminiチャット用ガチ列伝プロンプトコピー
+    document.getElementById("copyAiPromptBtn").addEventListener("click", async () => {
+      if (!currentAssessment) return;
+      const bio = document.getElementById("inputBio").value.trim() || "（記載なし）";
+      const promptText =
+        `以下の人物データを『信長の野望・新生PK』基準で本格査定し、異名・4能力・固有戦法・特性3つ・重厚な武将列伝を作成してください。\n` +
+        `■ 名前：${currentAssessment.name}\n` +
+        `■ クラス順位：${currentAssessment.rank}位 / 43人中\n` +
+        `■ 身長：${currentAssessment.height}cm\n` +
+        `■ 算出能力値：統率${currentAssessment.lea} / 武勇${currentAssessment.val} / 知略${currentAssessment.intel} / 政務${currentAssessment.pol}（合計${currentAssessment.total}）\n` +
+        `■ 仮判定戦法・特性：戦法『${currentAssessment.tactic?.name}』／特性『${(currentAssessment.traits || []).map((t) => t.name).join("・")}』\n` +
+        `■ 武勇伝・エピソード：\n${bio}`;
+
+      try {
+        await navigator.clipboard.writeText(promptText);
+        showToast("Geminiチャット貼り付け用の本格列伝プロンプトをコピーしました！");
+      } catch (e) {
+        prompt("以下をコピーしてください：", promptText);
+      }
+    });
+
+    // 友達共有ボタン
     document.getElementById("shareResultBtn").addEventListener("click", async () => {
       if (!currentAssessment) return;
       const code = encodeSharePayload(currentAssessment);
@@ -1097,6 +1595,29 @@
       } catch (e) {
         prompt("以下をコピーして友達に送ってください：", shareText);
       }
+    });
+
+    // 設定パネル開閉・保存
+    document.getElementById("toggleConfigBtn").addEventListener("click", () => {
+      const box = document.getElementById("configPanelBox");
+      box.classList.toggle("hidden");
+      document.getElementById("geminiApiKeyInput").value = getGeminiApiKey();
+    });
+
+    document.getElementById("saveApiKeyBtn").addEventListener("click", () => {
+      const val = document.getElementById("geminiApiKeyInput").value.trim();
+      if (val) {
+        localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        updateAiStatusBadge();
+        showToast("Gemini APIキーを保存しました！次回査定からGemini 3.8 Flashが直接判定します。");
+      }
+    });
+
+    document.getElementById("clearApiKeyBtn").addEventListener("click", () => {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      document.getElementById("geminiApiKeyInput").value = "";
+      updateAiStatusBadge();
+      showToast("APIキーを解除し、内蔵文脈AIエンジンに戻しました。");
     });
 
     function switchTab(target) {
@@ -1146,7 +1667,7 @@
 
       let filtered = rosterList.filter((item) => {
         if (!query) return true;
-        return `${item.name} ${item.title} ${item.tactic?.name || ""} ${(item.traits || []).map((t) => t.name).join(" ")}`.toLowerCase().includes(query);
+        return `${item.name} ${item.title} ${item.comment || ""} ${item.tactic?.name || ""} ${(item.traits || []).map((t) => t.name).join(" ")}`.toLowerCase().includes(query);
       });
 
       filtered.sort((a, b) => {
@@ -1257,6 +1778,7 @@
     document.getElementById("dictTypeFilter").addEventListener("change", renderDictionary);
 
     // 初期化実行
+    updateAiStatusBadge();
     renderQuestions();
     loadRoster();
     checkIncomingPayload();
