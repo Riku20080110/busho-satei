@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>戦国武将 ガチ査定＆共有武将名鑑｜信長の野望・新生PK準拠</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #0b0d12;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(153, 27, 27, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(180, 83, 9, 0.15), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(30, 41, 59, 0.5), transparent 50%);
+    }
+    .font-serif-jp { font-family: 'Noto Serif JP', serif; }
+    .sengoku-card {
+      background: linear-gradient(145deg, rgba(20, 24, 34, 0.96), rgba(13, 16, 23, 0.98));
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(251, 191, 36, 0.12);
+    }
+    .rank-s { background: linear-gradient(135deg, #fde047, #d97706); color: #1c1917; }
+    .rank-a { background: linear-gradient(135deg, #f87171, #b91c1c); color: #ffffff; }
+    .rank-b { background: linear-gradient(135deg, #60a5fa, #1d4ed8); color: #ffffff; }
+    .rank-c { background: linear-gradient(135deg, #34d399, #047857); color: #ffffff; }
+    .rank-d { background: linear-gradient(135deg, #94a3b8, #475569); color: #ffffff; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-40 border-b border-amber-500/30 bg-slate-950/95 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-red-800 to-amber-600 flex items-center justify-center border border-amber-300/50 shadow-md">
+          <span class="font-serif-jp font-black text-amber-100 text-lg">武</span>
+        </div>
+        <div>
+          <h1 class="font-serif-jp font-black text-base sm:text-xl tracking-wider text-amber-300">
+            戦国武将 ガチ査定＆共有武将名鑑
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            『信長の野望・新生PK』全158種準拠・自動査定＆友達共有システム
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="quickImportHeaderBtn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 text-sky-200 text-xs font-bold transition">
+          📥 友達の結果を取込
+        </button>
+        <button id="openDictBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/50 text-amber-200 text-xs font-bold transition">
+          📖 PK全158種辞書
+        </button>
+      </div>
+    </div>
+
+    <!-- ナビゲーションタブ -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 flex border-t border-slate-800/80">
+      <button type="button" data-tab="assess" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-bold text-amber-300 border-b-2 border-amber-400 transition">
+        ⚔️ 武将査定（自動判定）
+      </button>
+      <button type="button" data-tab="roster" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition">
+        📜 武将名鑑 (<span id="rosterCount">0</span>)
+      </button>
+      <button type="button" data-tab="ranking" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition">
+        🏆 能力ランキング
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-5">
+
+    <!-- ==================== TAB 1: 武将査定 ==================== -->
+    <section id="tab-assess" class="space-y-5">
+
+      <!-- 査定ルール＆サイトURL設定バナー -->
+      <div class="sengoku-card rounded-xl p-4 border-l-4 border-l-amber-500 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="font-serif-jp font-bold text-sm sm:text-base text-amber-300">
+              ⚖️ 客観順位重視の「自動ガチ査定」アルゴリズム搭載
+            </h2>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              入力内容から<strong class="text-amber-300">4能力・レーダーチャート・PK実在戦法＆特性（全158種）・辛口総評を即座に自動判定</strong>します。知略・政務は「43人中の順位」と「客観実績」を最重視して算出します。
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <form id="assessForm" class="space-y-5">
+        <!-- 基本プロフィール＆客観データ -->
+        <div class="sengoku-card rounded-xl p-4 sm:p-6 space-y-4">
+          <h3 class="font-serif-jp font-bold text-base text-amber-200 border-b border-slate-700/80 pb-2">
+            一、基本プロフィール・客観指標
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">武将名（氏名・ニックネーム）<span class="text-red-400">*</span></label>
+              <input type="text" id="inputName" required placeholder="例：山田 / 織田 太郎" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">異名・二つ名（空欄なら自動命名）</label>
+              <input type="text" id="inputTitle" placeholder="例：西播磨の知恵袋" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">
+                クラス順位（43人中）<span class="text-red-400">*</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="inputRank" min="1" max="43" required placeholder="例：6" class="w-full rounded-lg bg-slate-900/90 border border-amber-500/60 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm font-bold text-amber-200" />
+                <span class="text-xs text-slate-400 shrink-0">/ 43位</span>
+              </div>
+              <p class="text-[11px] text-amber-300/85 mt-1">※知略・政務に直結する最重要指標</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">身長（cm）</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="inputHeight" min="130" max="210" value="170" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white" />
+                <span class="text-xs text-slate-400 shrink-0">cm</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">※体格に応じた機動力・特性補正</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">運動・スポーツ・武道経験（武勇判定の客観根拠）</label>
+              <select id="inputSports" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white">
+                <option value="none">運動部経験なし・インドア中心（武勇上限77）</option>
+                <option value="recreation">体育・趣味程度の運動経験あり（武勇上限82）</option>
+                <option value="club_regular">中高の運動部・武道経験あり（レギュラー・県大会レベル）</option>
+                <option value="club_ace">運動部エース・武道有段・全国/近畿大会レベル</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">得意分野・役割タイプ</label>
+              <select id="inputRole" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white">
+                <option value="balanced">万能型（バランス良くこなす）</option>
+                <option value="strategist">軍師・参謀型（分析・計画・プログラミング・考察）</option>
+                <option value="commander">大将・リーダー型（統率・企画牽引・まとめ役）</option>
+                <option value="vanguard">猛将・突破型（行動力・勝負強さ・フィジカル）</option>
+                <option value="admin">奉行・実務型（コツコツ継続・事務処理・調整力）</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">
+              客観実績・特技・エピソードメモ（具体的な実績ほど査定に反映）
+            </label>
+            <textarea id="inputBio" rows="3" placeholder="例：情報系専攻でアプリ開発。模試偏差値68。ボクシング歴5年。将棋初段など。" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white"></textarea>
+          </div>
+        </div>
+
+        <!-- 16問アンケート -->
+        <div class="sengoku-card rounded-xl p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
+            <h3 class="font-serif-jp font-bold text-base text-amber-200">
+              二、十六箇条 適性問答（1：全く当てはまらない 〜 5：非常に当てはまる）
+            </h3>
+            <span class="text-[11px] text-slate-400">※知略系（Q9〜12）は自己申告補正を抑え客観順位と合算評価</span>
+          </div>
+          <div id="questionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- 査定実行ボタン -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="submit" id="submitAssessBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-amber-600 hover:from-red-600 hover:to-amber-500 text-white font-serif-jp font-black text-base tracking-wider shadow-lg shadow-red-950/60 border border-amber-300/40 transition">
+            ⚔️ 武将能力を自動ガチ査定する
+          </button>
+        </div>
+      </form>
+
+      <!-- 査定結果表示エリア -->
+      <div id="resultSection" class="hidden space-y-5 pt-2">
+        <div class="sengoku-card rounded-2xl p-4 sm:p-6 border-2 border-amber-400/60 relative overflow-hidden">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-700/80 pb-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="resRankBadge" class="px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/50">
+                  クラス6位 / 43人中
+                </span>
+                <span id="resAiBadge" class="px-2.5 py-0.5 rounded-md text-xs font-black rank-a">
+                  AIレベル：A
+                </span>
+                <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-700/60">
+                  自動判定完了・名鑑反映済
+                </span>
+              </div>
+              <p id="resTitle" class="text-xs sm:text-sm text-amber-400 font-bold mt-2">異名</p>
+              <h3 id="resName" class="font-serif-jp font-black text-2xl sm:text-3xl text-white tracking-wide">武将名</h3>
+            </div>
+
+            <div class="text-right bg-slate-900/90 px-4 py-2.5 rounded-xl border border-amber-500/40">
+              <p class="text-[11px] text-slate-400">四能力合計（最大400）</p>
+              <p id="resTotal" class="font-serif-jp font-black text-2xl sm:text-3xl text-amber-300">312</p>
+            </div>
+          </div>
+
+          <!-- 順位補正内訳 -->
+          <div id="resBreakdownBox" class="mt-4 p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 text-xs text-slate-200"></div>
+
+          <!-- レーダーチャート＆4能力数値 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-center">
+            <div class="lg:col-span-5 flex justify-center">
+              <canvas id="radarCanvas" class="max-w-[260px] w-full aspect-square"></canvas>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3">
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-amber-300">統率（部隊攻防・指揮力）</span>
+                  <div class="flex items-center gap-2">
+                    <span id="statGradeLea" class="px-2 py-0.5 rounded text-xs font-black rank-b">B</span>
+                    <span id="statValLea" class="font-serif-jp font-black text-xl text-white">75</span>
+                  </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="statBarLea" class="h-full bg-gradient-to-r from-amber-600 to-yellow-400 rounded-full transition-all duration-500" style="width: 75%"></div>
+                </div>
+              </div>
+
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-red-400">武勇（個人戦闘・突破力）</span>
+                  <div class="flex items-center gap-2">
+                    <span id="statGradeVal" class="px-2 py-0.5 rounded text-xs font-black rank-c">C</span>
+                    <span id="statValVal" class="font-serif-jp font-black text-xl text-white">68</span>
+                  </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="statBarVal" class="h-full bg-gradient-to-r from-red-700 to-rose-400 rounded-full transition-all duration-500" style="width: 68%"></div>
+                </div>
+              </div>
+
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-sky-500/40">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-sky-300">知略（計略・分析・論理思考）<span id="intRankDeltaTag" class="ml-1 text-[11px] text-amber-300"></span></span>
+                  <div class="flex items-center gap-2">
+                    <span id="statGradeInt" class="px-2 py-0.5 rounded text-xs font-black rank-a">A</span>
+                    <span id="statValInt" class="font-serif-jp font-black text-xl text-white">85</span>
+                  </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="statBarInt" class="h-full bg-gradient-to-r from-sky-700 to-cyan-300 rounded-full transition-all duration-500" style="width: 85%"></div>
+                </div>
+              </div>
+
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-emerald-500/30">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-sm text-emerald-300">政務（内政・継続・事務処理）<span id="polRankDeltaTag" class="ml-1 text-[11px] text-amber-300"></span></span>
+                  <div class="flex items-center gap-2">
+                    <span id="statGradePol" class="px-2 py-0.5 rounded text-xs font-black rank-a">A</span>
+                    <span id="statValPol" class="font-serif-jp font-black text-xl text-white">82</span>
+                  </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="statBarPol" class="h-full bg-gradient-to-r from-emerald-700 to-teal-300 rounded-full transition-all duration-500" style="width: 82%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 固有戦法＆特性カード -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+            <div class="bg-slate-900/90 rounded-xl p-4 border border-red-500/40">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-red-300">🔥 付与戦法（新生PK実在データ）</span>
+                <span id="resTacticMeta" class="text-[11px] px-2 py-0.5 rounded bg-red-950 text-red-200 border border-red-700/50">知略 / CT 990</span>
+              </div>
+              <h4 id="resTacticName" class="font-serif-jp font-black text-lg text-amber-300">表裏比興</h4>
+              <p id="resTacticEffect" class="text-xs text-slate-200 mt-1">敵部隊混乱 / 敵部隊防御低下(35)</p>
+              <p id="resTacticNote" class="text-[11px] text-slate-400 mt-1.5 leading-relaxed"></p>
+            </div>
+
+            <div class="bg-slate-900/90 rounded-xl p-4 border border-amber-500/40">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-amber-300">⚡ 付与特性・個性（新生PK実在データ）</span>
+                <span class="text-[11px] text-slate-400">最大3種構成</span>
+              </div>
+              <div id="resTraitsList" class="space-y-2 mt-1"></div>
+            </div>
+          </div>
+
+          <!-- 軍師総評 -->
+          <div class="mt-4 bg-slate-950/90 rounded-xl p-4 border border-slate-700/90">
+            <p class="text-xs font-bold text-amber-300 mb-1">📜 軍師による辛口査定評</p>
+            <p id="resComment" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+          </div>
+
+          <!-- 友達共有ボタン -->
+          <div class="mt-5 flex flex-wrap items-center justify-end gap-3">
+            <button type="button" id="shareResultBtn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-black text-xs sm:text-sm shadow-lg transition">
+              📤 友達に送る（査定結果＆共有コードをコピー）
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 共有武将名鑑 ==================== -->
+    <section id="tab-roster" class="hidden space-y-4">
+      <div class="sengoku-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif-jp font-bold text-base sm:text-lg text-amber-300">📜 共有武将名鑑</h2>
+          <p class="text-xs text-slate-400">全員の能力・順位・戦法・特性を一覧比較（LINEで届いたコードも即追加）</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="openImportBtn" class="px-3 py-1.5 rounded-lg bg-sky-600/30 hover:bg-sky-600/50 border border-sky-400/60 text-sky-200 text-xs font-bold transition">
+            📥 友達の結果コードを取り込む
+          </button>
+          <input type="text" id="rosterSearchInput" placeholder="武将名・戦法・特性で検索..." class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
+          <select id="rosterSortSelect" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none">
+            <option value="total">合計能力順</option>
+            <option value="rank">クラス順位順（1位→43位）</option>
+            <option value="int">知略順</option>
+            <option value="lea">統率順</option>
+            <option value="val">武勇順</option>
+            <option value="pol">政務順</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 友達の結果コード取込パネル -->
+      <div id="importPanel" class="hidden sengoku-card rounded-xl p-4 border-2 border-sky-400/60 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-sky-300">📥 LINE等で届いた友達の「査定結果メッセージ」または「共有URL」を丸ごと貼り付け</p>
+          <button type="button" id="closeImportBtn" class="text-xs text-slate-400 hover:text-white">✕ 閉じる</button>
+        </div>
+        <textarea id="importTextArea" rows="3" placeholder="友達から送られてきたメッセージをそのまま貼り付けてください（BUSHO_CODE:... を自動検出します）" class="w-full rounded-lg bg-slate-950 border border-slate-700 p-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"></textarea>
+        <div class="flex justify-end">
+          <button type="button" id="execImportBtn" class="px-5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs transition">
+            武将名鑑に追加する
+          </button>
+        </div>
+      </div>
+
+      <div id="rosterGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 能力ランキング ==================== -->
+    <section id="tab-ranking" class="hidden space-y-4">
+      <div class="sengoku-card rounded-xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-serif-jp font-bold text-base sm:text-lg text-amber-300">🏆 部門別 能力ランキング</h2>
+            <p class="text-xs text-slate-400">43人中順位による補正を反映した各部門の順位表</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="rankingCatBtns">
+            <button type="button" data-cat="total" class="rk-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">総合</button>
+            <button type="button" data-cat="int" class="rk-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">知略</button>
+            <button type="button" data-cat="lea" class="rk-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">統率</button>
+            <button type="button" data-cat="val" class="rk-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">武勇</button>
+            <button type="button" data-cat="pol" class="rk-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">政務</button>
+          </div>
+        </div>
+        <div id="rankingList" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PK全158種辞書モーダル ==================== -->
+  <div id="dictModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="sengoku-card rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col border border-amber-400/50">
+      <div class="p-4 border-b border-slate-700 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-serif-jp font-black text-base sm:text-lg text-amber-300">📖 『信長の野望・新生PK』全158種 マスター辞書</h3>
+          <p class="text-[11px] text-slate-400">固有戦法45種・固有特性83種・汎用/個性30種 完全収録</p>
+        </div>
+        <button id="closeDictBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕ 閉じる</button>
+      </div>
+      <div class="p-3 border-b border-slate-800 flex flex-wrap items-center gap-2 bg-slate-950/60">
+        <input type="text" id="dictSearchInput" placeholder="戦法名・特性名・武将名・効果で検索..." class="flex-1 min-w-[180px] rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
+        <select id="dictTypeFilter" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+          <option value="all">すべて表示（158種）</option>
+          <option value="tactic">固有戦法（45種）</option>
+          <option value="unique_trait">固有特性（83種）</option>
+          <option value="general_trait">汎用特性・個性（30種）</option>
+        </select>
+      </div>
+      <div id="dictContent" class="p-4 overflow-y-auto space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 border border-amber-400/70 px-4 py-3 shadow-2xl text-xs text-amber-100 font-bold"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 『信長の野望・新生PK』全158種マスターデータ
+    // =========================================================================
+    const TACTICS_DB = [
+      { name: "独眼竜", stat: "武勇", eff1: "敵部隊兵力減少(150)", eff2: "敵部隊防御低下(20)", ct: "1050", officer: "伊達政宗", note: "クールタイムも短めで強力な戦法" },
+      { name: "軍神", stat: "武勇", eff1: "敵部隊兵力減少(200)", eff2: "敵部隊混乱", ct: "1400", officer: "上杉謙信", note: "敵兵を大幅に削り混乱させるがCTは長め" },
+      { name: "新生", stat: "武勇", eff1: "自部隊攻撃増加(40)", eff2: "自部隊防御増加(40)", ct: "1000", officer: "織田信長", note: "攻防+40の超高性能バフ。短CTで非常に強力" },
+      { name: "三河魂", stat: "武勇", eff1: "自部隊攻撃増加(30)", eff2: "敵部隊攻撃低下(30)", ct: "1050", officer: "徳川家康", note: "高防御と合わさり効果中はほぼ被ダメ1" },
+      { name: "風林火山", stat: "知略", eff1: "自部隊攻撃増加(50)", eff2: "自部隊体力回復(50)", ct: "1200", officer: "武田信玄", note: "攻撃増加・体力回復共に極めて高い強力戦法" },
+      { name: "千成瓢箪", stat: "知略", eff1: "自部隊体力回復(100)", eff2: "自部隊機動増加(50)", ct: "1150", officer: "豊臣秀吉", note: "一気に体力を全快させる持久戦向き戦法" },
+      { name: "時は今", stat: "知略", eff1: "自部隊攻撃増加(25)", eff2: "敵部隊防御低下(25)", ct: "1350", officer: "明智光秀", note: "防御低下量が非常に高く連携で一気に畳み掛ける" },
+      { name: "百万一心", stat: "知略", eff1: "自部隊兵力回復(150)", eff2: "自部隊体力回復(50)", ct: "1175", officer: "毛利元就", note: "兵力・体力を大きく回復させ持久力が非常に高い" },
+      { name: "六文銭", stat: "武勇", eff1: "敵部隊兵力減少(150)", eff2: "自部隊攻撃増加(30)", ct: "1350", officer: "真田幸村", note: "高威力で一気に敵を削る主力戦法" },
+      { name: "鬼半蔵", stat: "武勇", eff1: "敵部隊兵数減少(120)", eff2: "敵部隊防御低下(20)", ct: "1100", officer: "服部半蔵", note: "防御低下付きで味方との集中攻撃に有効" },
+      { name: "雷切丸", stat: "武勇", eff1: "敵部隊兵数減少(150)", eff2: "敵部隊防御低下(15)", ct: "1050", officer: "立花道雪", note: "特に挟撃の際に真価を発揮する短CT戦法" },
+      { name: "鬼若子", stat: "知略", eff1: "自部隊防御増加(30)", eff2: "自部隊兵力回復(50)", ct: "1050", officer: "長宗我部元親", note: "PKでCT短縮され粘り強く戦える" },
+      { name: "相模の獅子", stat: "武勇", eff1: "自部隊防御増加(25)", eff2: "自部隊兵力回復(100)", ct: "1300", officer: "北条氏康", note: "同種効果の中では兵力回復量が多め" },
+      { name: "十面埋伏", stat: "知略", eff1: "敵部隊混乱", eff2: "敵部隊防御低下(20)", ct: "1300", officer: "竹中半兵衛", note: "混乱の持続時間が他の混乱より長く非常に強力" },
+      { name: "釣り野伏", stat: "武勇", eff1: "敵部隊兵数減少(180)", eff2: "敵部隊混乱", ct: "1500", officer: "島津家久", note: "混乱持続時間が他の倍近くあり決定力が極めて高い" },
+      { name: "八咫烏", stat: "武勇", eff1: "敵部隊兵数減少(80)", eff2: "敵部隊体力低下(25)", ct: "1200", officer: "鈴木重秀", note: "撹乱＋急襲の複合効果で敵部隊を早期崩壊させる" },
+      { name: "地黄八幡", stat: "武勇", eff1: "敵部隊兵数減少(100)", eff2: "自部隊体力回復(20)", ct: "1175", officer: "北条綱成", note: "同討＋底力の効果で体力を保ちつつ敵兵を削る" },
+      { name: "かかれ柴田", stat: "武勇", eff1: "敵部隊兵力減少(150)", eff2: "自部隊攻撃増加(30)", ct: "1025", officer: "柴田勝家", note: "短CTで回転率に優れた突破戦法" },
+      { name: "公方之太刀", stat: "武勇", eff1: "敵部隊兵数減少(150)", eff2: "敵部隊防御低下(12)", ct: "1200", officer: "足利義輝", note: "安定したダメージと防御低下を与える" },
+      { name: "智の一矢", stat: "知略", eff1: "自部隊防御増加(25)", eff2: "自部隊体力回復(50)", ct: "1250", officer: "小早川隆景", note: "高知略による高速回転で前線を支える" },
+      { name: "剛の一矢", stat: "武勇", eff1: "自部隊攻撃増加(25)", eff2: "自部隊体力回復(50)", ct: "1250", officer: "吉川元春", note: "攻防と持久力を兼ね備えた強力戦法" },
+      { name: "海道一", stat: "知略", eff1: "自部隊防御増加(20)", eff2: "自部隊兵力回復(80)", ct: "1300", officer: "今川義元", note: "防御バフと兵力回復を同時に行う" },
+      { name: "美濃の蝮", stat: "知略", eff1: "敵部隊体力低下(30)", eff2: "敵部隊混乱", ct: "1350", officer: "斎藤道三", note: "撹乱＋混乱を併せ持ち極めて厄介" },
+      { name: "啄木鳥", stat: "知略", eff1: "敵部隊兵力減少(80)", eff2: "敵部隊混乱", ct: "1400", officer: "山本勘助", note: "高知略により混乱とほぼ同じ間隔で連発可能" },
+      { name: "平蜘蛛", stat: "知略", eff1: "敵部隊兵数減少(80)", eff2: "敵部隊体力低下(20)", ct: "1325", officer: "松永久秀", note: "混乱持ちと組み合わせると敵部隊が一瞬で溶ける" },
+      { name: "羽州の虎将", stat: "武勇", eff1: "自部隊攻撃増加(30)", eff2: "敵部隊防御低下(10)", ct: "1125", officer: "最上義光", note: "激励＋罵声の複合バフ・デバフ" },
+      { name: "表裏比興", stat: "知略", eff1: "敵部隊混乱", eff2: "敵部隊防御低下(35)", ct: "990", officer: "真田昌幸", note: "汎用混乱より短CTかつ防御-35の最強級知略戦法" },
+      { name: "水の如し", stat: "知略", eff1: "自部隊体力回復(25)", eff2: "敵部隊混乱", ct: "1150", officer: "黒田官兵衛", note: "底力＋混乱の効果。自軍の継戦と足止めを両立" },
+      { name: "不立文字", stat: "知略", eff1: "敵部隊機動低下(99)", eff2: "敵部隊攻撃低下(30)", ct: "950", officer: "太原雪斎", note: "鬼美濃でも防げない機動-99で退き口破壊に最適" },
+      { name: "上州の黄斑", stat: "知略", eff1: "敵部隊兵力減少(100)", eff2: "自部隊兵力回復(100)", ct: "1400", officer: "長野業正", note: "兵力吸収のように戦線を維持する" },
+      { name: "蜻蛉切", stat: "武勇", eff1: "敵部隊兵力減少(180)", eff2: "自部隊攻撃増加(35)", ct: "1150", officer: "本多忠勝", note: "ダメージ・攻撃上昇量ともに最高峰の武勇戦法" },
+      { name: "井伊の赤鬼", stat: "武勇", eff1: "敵部隊兵力減少(120)", eff2: "敵部隊機動低下(99)", ct: "900", officer: "井伊直政", note: "全戦法最速CT900。追撃・退き口破壊で圧倒的回転率" },
+      { name: "武田之赤備", stat: "武勇", eff1: "敵部隊体力減少(30)", eff2: "自部隊体力回復(45)", ct: "1350", officer: "山県昌景", note: "合戦で影響の大きい体力を奪い合う強力戦法" },
+      { name: "豊後の戦神", stat: "武勇", eff1: "敵部隊兵力減少(80)", eff2: "自部隊防御増加(40)", ct: "1000", officer: "高橋紹運", note: "防御+40の鉄壁バフで1対1に無類の強さ" },
+      { name: "不撓不屈", stat: "武勇", eff1: "自部隊兵力回復(80)", eff2: "自部隊防御増加(30)", ct: "950", officer: "山中鹿之介", note: "短CTで兵力回復＋防御増加。粘り強さ随一" },
+      { name: "義の采配", stat: "知略", eff1: "敵部隊兵力減少(100)", eff2: "敵部隊防御低下(20)", ct: "1150", officer: "石田三成", note: "知略依存の安定したダメージ＆防御デバフ" },
+      { name: "計数の才", stat: "知略", eff1: "敵部隊兵力減少(80)", eff2: "敵部隊混乱", ct: "1400", officer: "大谷吉継", note: "啄木鳥と同等の混乱＋兵力削り戦法" },
+      { name: "百折不撓", stat: "武勇", eff1: "敵部隊兵力減少(120)", eff2: "自部隊兵力回復(100)", ct: "1400", officer: "長宗我部盛親", note: "接敵時に敵兵を削りつつ自軍を回復" },
+      { name: "日本号", stat: "武勇", eff1: "敵部隊兵力減少(150)", eff2: "自部隊攻撃上昇(30)", ct: "1250", officer: "福島正則", note: "高威力の兵力減少と攻撃バフを両立" },
+      { name: "黒田武士", stat: "知略", eff1: "自部隊防御上昇(25)", eff2: "自部隊体力回復(50)", ct: "1250", officer: "黒田長政", note: "智の一矢と同等の堅実な耐久戦法" },
+      { name: "無双槍", stat: "武勇", eff1: "敵部隊兵力減少(150)", eff2: "自部隊攻撃上昇(35)", ct: "1150", officer: "前田利家", note: "攻撃上昇+35の強力な突撃戦法" },
+      { name: "勇士の志", stat: "武勇", eff1: "自部隊攻撃上昇(30)", eff2: "敵部隊防御低下(10)", ct: "1125", officer: "毛利勝永", note: "羽州の虎将と同等の攻勢戦法" },
+      { name: "決死の心得", stat: "知略", eff1: "敵部隊兵力減少(80)", eff2: "敵部隊体力低下(20)", ct: "1325", officer: "藤堂高虎", note: "高知略と合わさり回転率に優れる体力削り" },
+      { name: "随変流", stat: "武勇", eff1: "敵部隊兵力減少(80)", eff2: "自部隊防御上昇(30)", ct: "1000", officer: "立花宗茂", note: "短CTで防御上昇を付与する万能戦法" },
+      { name: "天の時", stat: "知略", eff1: "敵部隊混乱", eff2: "敵部隊防御低下(30)", ct: "990", officer: "直江兼続", note: "表裏比興に次ぐCT990の超優秀混乱デバフ" }
+    ];
+
+    const UNIQUE_TRAITS_DB = [
+      { name: "魔王", eff: "郡制圧毎に攻防包囲+1", officer: "織田信長", rank: "大名時" },
+      { name: "覇王", eff: "郡を即時制圧・砦番城無効", officer: "織田信長", rank: "大名時" },
+      { name: "人たらし", eff: "配下最高能力+2・忠誠+2", officer: "豊臣秀吉", rank: "城主以上" },
+      { name: "立身出世", eff: "獲得勲功+100%", officer: "豊臣秀吉", rank: "大名以外" },
+      { name: "三河武士", eff: "相性◎配下数×5だけ防御上昇", officer: "徳川家康", rank: "城主以上" },
+      { name: "古狸", eff: "従属交渉の必要兵力差緩和", officer: "徳川家康", rank: "大名時" },
+      { name: "人は城", eff: "隣接郡までの味方防御+8", officer: "武田信玄", rank: "大名時" },
+      { name: "甲斐の虎", eff: "自勢力全体の準備時間-30%", officer: "武田信玄", rank: "大名時" },
+      { name: "義の将", eff: "味方被弾で即時臨戦・内政継続", officer: "上杉謙信", rank: "大名時" },
+      { name: "越後の龍", eff: "交戦中味方全部隊の攻防+7", officer: "上杉謙信", rank: "大名時" },
+      { name: "謀神", eff: "味方要所初回制圧時に全敵混乱", officer: "毛利元就", rank: "大名時" },
+      { name: "三矢家訓", eff: "一門武将の能力経験値+100%", officer: "毛利元就", rank: "大名時" },
+      { name: "禄寿応穏", eff: "郡制圧時に集落掌握・建設維持", officer: "北条氏康", rank: "大名時" },
+      { name: "公家趣味", eff: "外交姿勢を無視し友好扱いで親善", officer: "今川義元", rank: "全身分" },
+      { name: "四州の雄", eff: "四国地方で攻防包囲+5", officer: "長宗我部元親", rank: "大名時" },
+      { name: "伊達の粋", eff: "威信上位勢力への攻撃時攻防包囲+12", officer: "伊達政宗", rank: "大名時" },
+      { name: "老獪", eff: "外交破棄時の姿勢悪化・忠誠減無効", officer: "真田昌幸", rank: "大名時" },
+      { name: "鬼美濃", eff: "戦法の兵力減少・混乱を完全無効", officer: "馬場信春", rank: "城主以上" },
+      { name: "連歌百韻", eff: "施設・政策・具申期間50%短縮＆全具申可", officer: "明智光秀", rank: "全身分" },
+      { name: "瓶割り", eff: "敵部隊撃破で一定時間攻撃+20", officer: "柴田勝家", rank: "城主以上" },
+      { name: "無傷之誇", eff: "敵部隊撃破で一定時間無敵", officer: "本多忠勝", rank: "城主以上" },
+      { name: "伊忍道", eff: "所属城への調略を必ず阻止", officer: "服部半蔵", rank: "側近以外" },
+      { name: "鬼島津", eff: "兵数1000以下で常時攻撃+40", officer: "島津義弘", rank: "城主以上" },
+      { name: "鳳凰", eff: "周辺味方攻防包囲+5（自身病弱）", officer: "竹中半兵衛", rank: "城主以上" },
+      { name: "方円の器", eff: "敵城包囲時の耐久ダメージ+50%", officer: "黒田官兵衛", rank: "城主以上" },
+      { name: "日本一", eff: "大名・軍団長部隊と交戦中攻防+15", officer: "真田幸村", rank: "城主以上" },
+      { name: "雷の化身", eff: "合戦で味方部隊の混乱を即時解消", officer: "立花道雪", rank: "城主以上" },
+      { name: "雄略絶倫", eff: "城主城落城時に攻城敵兵90%減少", officer: "高橋紹運", rank: "城主以上" },
+      { name: "稲光", eff: "所属城交戦中に城攻防・対包囲+20", officer: "本多小松", rank: "側近以外" },
+      { name: "姫武者", eff: "敵包囲中でも強攻同等の反撃可能", officer: "成田甲斐", rank: "側近以外" },
+      { name: "絶唱", eff: "自勢力内で防御+10", officer: "氷川きよし", rank: "側近以外" },
+      { name: "西楚覇王", eff: "敵強攻部隊へのダメージ+50%", officer: "項羽", rank: "城主以上" },
+      { name: "及時雨", eff: "同一城の郡の集落掌握速度+15%", officer: "宋江", rank: "側近以外" },
+      { name: "遮那王", eff: "水上での攻撃+20", officer: "源義経", rank: "側近以外" },
+      { name: "蒼き狼", eff: "挟撃中の攻撃+7", officer: "チンギスカン", rank: "側近以外" },
+      { name: "剣客", eff: "自部隊の攻撃+5", officer: "沖田総司", rank: "側近以外" },
+      { name: "一番槍", eff: "一番槍獲得で攻撃+15", officer: "伊達成実ほか", rank: "城主以上" },
+      { name: "武門棟梁", eff: "周囲交戦敵の全能力-20%", officer: "足利義輝・義昭", rank: "大名時" },
+      { name: "赤備え", eff: "戦場で初回接敵した敵の体力半減", officer: "山県昌景・井伊直政ほか", rank: "城主以上" },
+      { name: "築城名手", eff: "増築可能施設をLV2で新規建築可", officer: "加藤清正・藤堂高虎", rank: "全身分" },
+      { name: "遠当て", eff: "鉄砲LV+3（砲術と重複）", officer: "鈴木重秀・滝川一益ほか", rank: "側近以外" },
+      { name: "騎馬大将", eff: "騎馬LV+3（馬術と重複）", officer: "武田勝頼・柿崎景家ほか", rank: "側近以外" },
+      { name: "死守", eff: "所属城交戦中・兵力減少で城能力+20", officer: "鳥居元忠・清水宗治ほか", rank: "城主以上" },
+      { name: "白頭刑部", eff: "残兵力30%以下で交戦敵部隊混乱", officer: "大谷吉継", rank: "城主以上" },
+      { name: "老當益壮", eff: "戦場移動中でも体力回復可能", officer: "朝倉宗滴", rank: "城主以上" },
+      { name: "西国無双", eff: "敵撃破で一定時間体力最大（青体力）", officer: "立花宗茂", rank: "城主以上" },
+      { name: "捨て奸", eff: "残兵力30%以下で永続青体力・不撤退", officer: "島津豊久", rank: "城主以上" },
+      { name: "鬼左近", eff: "敵撃破で味方全部隊の体力20%回復", officer: "島左近", rank: "城主以上" },
+      { name: "鯰尾兜", eff: "一番槍獲得で全味方部隊の攻撃+10", officer: "蒲生氏郷", rank: "城主以上" },
+      { name: "七難八苦", eff: "残兵力30%以下で戦法ゲージ速度2倍", officer: "山中鹿之介", rank: "城主以上" },
+      { name: "猪武者", eff: "自主攻撃時に攻撃+30・機動+30", officer: "福島正則", rank: "城主以上" },
+      { name: "鬼十河", eff: "戦場での体力回復速度+200%", officer: "十河一存", rank: "城主以上" },
+      { name: "笹の才蔵", eff: "部隊撃破時30%で敵将に負傷付与", officer: "可児才蔵", rank: "城主以上" },
+      { name: "真の副将", eff: "周囲に大名部隊がいると攻撃+20", officer: "武田信繁", rank: "城主以上" },
+      { name: "逃げ弾正", eff: "撤退開始時に接敵中の敵へ混乱付与", officer: "高坂昌信", rank: "城主以上" },
+      { name: "退き上手", eff: "撤退開始時に接敵中の敵の機動-99", officer: "佐久間信盛", rank: "城主以上" },
+      { name: "天下の智", eff: "敵要所・設備初回制圧で全敵体力-50%", officer: "小早川隆景", rank: "城主以上" },
+      { name: "夜叉美濃", eff: "騎馬・鉄砲ダメージを無効化", officer: "原虎胤", rank: "城主以上" },
+      { name: "清良記", eff: "同一城の全郡で農村石高+50", officer: "土居清良", rank: "城主以上" },
+      { name: "百戦錬磨", eff: "体力低下時の能力減少を90%に軽減", officer: "吉川元春", rank: "城主以上" },
+      { name: "副王の威", eff: "城所持での威信増加量1城あたり+5", officer: "三好長慶", rank: "大名時" },
+      { name: "文人外交", eff: "要請した援軍の攻撃+10", officer: "朝倉義景", rank: "大名時" },
+      { name: "小豆の袋", eff: "挟撃・街道封鎖による能力減無効", officer: "お市", rank: "城主以上" },
+      { name: "天下之飾", eff: "全外交での信用上昇量+3", officer: "真田信之", rank: "大名時" },
+      { name: "傾奇者", eff: "自主行動時に攻撃・防御+15", officer: "前田慶次", rank: "城主以上" },
+      { name: "右文左武", eff: "所属城の特性LVが全て1上昇", officer: "細川幽斎", rank: "城主以上" },
+      { name: "昇り竜", eff: "騎馬LV・鉄砲LV+3（竜騎兵と重複）", officer: "伊達政宗", rank: "側近以外" },
+      { name: "深謀", eff: "調略成功率+20%（暗躍と重複）", officer: "片倉小十郎", rank: "全身分" },
+      { name: "天下奉行", eff: "同一城の全郡で集落掌握速度+50%", officer: "石田三成", rank: "城主以上" },
+      { name: "剣禅一致", eff: "戦法受け時混乱無効・周囲防御-20", officer: "柳生宗矩", rank: "城主以上" },
+      { name: "鬼真壁", eff: "兵力上位の敵と交戦時攻撃+15", officer: "真壁氏幹", rank: "城主以上" },
+      { name: "算盤勘定", eff: "政策の維持費-10%", officer: "前田利家", rank: "大名時" },
+      { name: "怪力無双", eff: "味方撤退開始で攻撃+15", officer: "真柄直隆", rank: "城主以上" },
+      { name: "人間無骨", eff: "低体力部隊と交戦時攻撃+20", officer: "森長可", rank: "城主以上" },
+      { name: "風雲児", eff: "威風が常に最大規模になる", officer: "織田信長(40周年)", rank: "大名時" },
+      { name: "御旗盾無", eff: "家臣忠誠+2・自勢力部隊不撤退", officer: "武田信玄(40周年)", rank: "大名時" },
+      { name: "毘沙門天", eff: "敵大将初回接敵で全味方青体力", officer: "上杉謙信(40周年)", rank: "城主以上" },
+      { name: "短刀の契", eff: "正室時に夫の全能力+10", officer: "帰蝶(40周年)", rank: "全身分" },
+      { name: "奥州王", eff: "出陣中に自勢力の騎馬鉄砲ダメ+25%", officer: "伊達政宗(40周年)", rank: "大名時" },
+      { name: "不惜身命", eff: "敵大将初回接敵時に全敵部隊混乱", officer: "真田幸村(40周年)", rank: "城主以上" },
+      { name: "仰天", eff: "初回接敵した敵部隊に混乱付与", officer: "二階堂盛義(DLC)", rank: "城主以上" },
+      { name: "千鳥", eff: "同一城の全郡で農村石高+71", officer: "伊武ラヒム(DLC)", rank: "城主以上" },
+      { name: "雷鳴", eff: "所属城交戦中に城攻防・対包囲+21", officer: "伊武ラヒム(DLC)", rank: "城主以上" }
+    ];
+
+    const GENERAL_TRAITS_DB = [
+      { name: "暗躍", cat: "PK汎用", eff: "調略成功率上昇（LV1:+4%〜LV5:+20%）" },
+      { name: "破策", cat: "PK汎用", eff: "所属城への調略成功率減少（LV1:-8%〜LV5:-30%）" },
+      { name: "攻勢", cat: "合戦汎用", eff: "自部隊の攻撃上昇（LV1:+3〜LV5:+8）" },
+      { name: "牢固", cat: "合戦汎用", eff: "自部隊の防御上昇（LV1:+3〜LV5:+8）" },
+      { name: "城乗", cat: "合戦汎用", eff: "敵城への耐久ダメージ増加（+10%〜+25%）" },
+      { name: "鉄壁", cat: "合戦汎用", eff: "所属城の耐久ダメージ減少（-20%〜-50%）" },
+      { name: "反攻", cat: "合戦汎用", eff: "敵強攻部隊へのダメージ増加（+30%〜+100%）" },
+      { name: "用兵", cat: "合戦汎用", eff: "挟撃中の攻撃上昇（LV1:+5〜LV5:+10）" },
+      { name: "海神", cat: "合戦汎用", eff: "水上での攻撃上昇（LV1:+10〜LV5:+20）" },
+      { name: "自衛", cat: "合戦汎用", eff: "自勢力内で防御上昇（LV1:+5〜LV5:+10）" },
+      { name: "馬術", cat: "合戦汎用", eff: "騎馬LV上昇（LVと同値 +1〜+5）" },
+      { name: "砲術", cat: "合戦汎用", eff: "鉄砲LV上昇（LVと同値 +1〜+5）" },
+      { name: "竜騎兵", cat: "合戦汎用", eff: "騎馬・鉄砲LV同時上昇（+1〜+5）" },
+      { name: "一所懸命", cat: "内政汎用", eff: "集落掌握速度上昇（+10%〜+30%）" },
+      { name: "盛名", cat: "内政汎用", eff: "城主時配下の忠誠+2" },
+      { name: "作事", cat: "内政汎用", eff: "城下施設建設効率上昇（+15%〜+50%）" },
+      { name: "防災", cat: "内政汎用", eff: "災害回避率上昇（+15%〜+80%）" },
+      { name: "能弁", cat: "内政汎用", eff: "外交取次時の信用上昇量増加" },
+      { name: "修繕", cat: "内政汎用", eff: "所属城の耐久自然回復上昇（+30%〜+250%）" },
+      { name: "人脈", cat: "内政汎用", eff: "具申「遠国登用」が可能" },
+      { name: "巧言", cat: "内政汎用", eff: "具申「従属取込」が可能" },
+      { name: "策謀", cat: "内政汎用", eff: "具申「闇討・離間計・土竜攻め」が可能" },
+      { name: "能吏", cat: "内政汎用", eff: "具申「軍道整備」が可能" },
+      { name: "数奇", cat: "内政汎用", eff: "季節の頭に家宝をまれに入手" },
+      { name: "血気", cat: "個性", eff: "自主部隊攻撃時に攻撃+20・機動+10" },
+      { name: "乾坤", cat: "個性", eff: "合戦で積極的に敵退き口を襲撃" },
+      { name: "地の利", cat: "個性", eff: "自主要所襲撃時に機動+20" },
+      { name: "堅陣", cat: "個性", eff: "合戦で積極的に要所・退き口を防衛" },
+      { name: "射手", cat: "個性", eff: "高台付近に敵がいると高台へ移動" },
+      { name: "差配", cat: "個性", eff: "体力が減った味方と交戦中の敵を支援" }
+    ];
+
+    // =========================================================================
+    // 2. 確定済み初期武将データ
+    // =========================================================================
+    const PRESET_OFFICERS = [
+      {
+        name: "佃 陸来",
+        title: "理と剛の突破者",
+        rank: 12,
+        height: 170,
+        sports: "club_ace",
+        role: "vanguard",
+        lea: 68,
+        val: 86,
+        intel: 84,
+        pol: 73,
+        total: 311,
+        aiLevel: "A",
+        tactic: { name: "随変流（無双への憧憬）", stat: "武勇", eff1: "敵部隊兵力減少(80)", eff2: "自部隊防御上昇(30)", ct: "1000", officer: "立花宗茂", note: "ピンチや格上との大一番ほど武勇と知略が同時に跳ね上がる正攻法の突破戦法" },
+        traits: [
+          { name: "築城名手（自作の兵法）", detail: "目標達成のために自らアプリを開発する仕組み化の才能（加藤清正・藤堂高虎固有）" },
+          { name: "修繕（電装の要）", detail: "電装班長として培った現場対応力とトラブルシューティング能力" },
+          { name: "西国無双（水陸百錬の剛腕）", detail: "水泳8年＋野球・サッカー・バドミントン経験と握力50kgのパワー（立花宗茂固有）" }
+        ],
+        comment: "水陸4競技の身体能力と握力50kgの剛腕（武勇86）に加え、編入対策アプリを自作する論理的仕組み化力（知略84）を兼備する文武両道の突撃エース。",
+        updatedAt: 1700000001000
+      }
+    ];
+
+    const QUESTIONS = [
+      { id: "q1", cat: "統率", text: "グループ作業や行事で、自然と全体の進行役やまとめ役を引き受けることが多い" },
+      { id: "q2", cat: "統率", text: "トラブルや予定変更が起きたとき、周囲が慌てていても冷静に指示を出せる" },
+      { id: "q3", cat: "統率", text: "友人や仲間から相談されたり、判断を委ねられたりすることが多い" },
+      { id: "q4", cat: "統率", text: "目標達成のために周囲を巻き込み、チームの士気を高めるのが得意だ" },
+      { id: "q5", cat: "武勇", text: "ここぞという勝負どころで気後れせず、真っ先に飛び込む度胸がある" },
+      { id: "q6", cat: "武勇", text: "体力や瞬発力・反射神経には同年代の中でも自信がある" },
+      { id: "q7", cat: "武勇", text: "困難な課題や強敵を前にすると、むしろ闘志が湧いてくるタイプだ" },
+      { id: "q8", cat: "武勇", text: "理屈で迷うより、まず行動して突破口を切り開くことが多い" },
+      { id: "q9", cat: "知略", text: "物事の仕組みやパターンを分析し、効率的な攻略法や法則を見つけるのが好きだ" },
+      { id: "q10", cat: "知略", text: "将棋・カードゲーム・戦略ゲーム・パズル等で先を読んで駆け引きするのが得意だ" },
+      { id: "q11", cat: "知略", text: "初見の問題や複雑な課題でも、論理的に筋道を立てて解決策を導ける" },
+      { id: "q12", cat: "知略", text: "相手の意図や状況の裏を読み、事前にリスクや対策を準備しておくことが多い" },
+      { id: "q13", cat: "政務", text: "提出物・スケジュール管理・日々のルーティンを期限通りにコツコツこなせる" },
+      { id: "q14", cat: "政務", text: "資料作成・データ整理・環境整備など、地味でも重要な実務を丁寧にやり遂げる" },
+      { id: "q15", cat: "政務", text: "異なる意見を持つ人同士の間に入って、現実的な着地点へ調整するのが上手い" },
+      { id: "q16", cat: "政務", text: "長期的な計画を立てて資金や時間を無駄なく配分・運用できる" }
+    ];
+
+    // =========================================================================
+    // 3. データ永続化＆GoogleサイトURL検出＆共有コード変換
+    // =========================================================================
+    const LOCAL_STORAGE_KEY = "sengoku_busho_sites_v1";
+    let rosterList = [];
+    let currentAssessment = null;
+    let currentRankingCat = "total";
+
+    function detectPublicSiteUrl() {
+      return location.protocol.startsWith("http") ? location.origin + location.pathname : "";
+    }
+
+    // 共有コード由来の文字列をHTMLとして解釈させない
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function loadRoster() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            rosterList = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      rosterList = [...PRESET_OFFICERS];
+      saveRoster();
+    }
+
+    function saveRoster() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(rosterList));
+      } catch (e) {}
+    }
+
+    function upsertRosterItem(item) {
+      const idx = rosterList.findIndex((x) => x.name === item.name);
+      if (idx >= 0) rosterList[idx] = item;
+      else rosterList.unshift(item);
+      saveRoster();
+      document.getElementById("rosterCount").textContent = rosterList.length;
+      renderRoster();
+      renderRanking();
+    }
+
+    function encodeSharePayload(item) {
+      const compact = {
+        n: item.name,
+        t: item.title,
+        r: item.rank,
+        h: item.height,
+        s: item.sports,
+        o: item.role,
+        l: item.lea,
+        v: item.val,
+        i: item.intel,
+        p: item.pol,
+        a: item.aiLevel,
+        tc: item.tactic?.name || "表裏比興",
+        tr: (item.traits || []).map((x) => x.name),
+        c: item.comment || ""
+      };
+      const bytes = new TextEncoder().encode(JSON.stringify(compact));
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeSharePayload(rawInput) {
+      let token = rawInput.trim();
+      const urlMatch = token.match(/[?&#]busho=([A-Za-z0-9\-_]+)/);
+      if (urlMatch) token = urlMatch[1];
+      else {
+        const codeMatch = token.match(/BUSHO_CODE:([A-Za-z0-9\-_]+)/);
+        if (codeMatch) token = codeMatch[1];
+      }
+      if (!token) return null;
+      let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let idx = 0; idx < bin.length; idx++) bytes[idx] = bin.charCodeAt(idx);
+      const obj = JSON.parse(new TextDecoder().decode(bytes));
+      const foundTactic = TACTICS_DB.find((x) => obj.tc && obj.tc.includes(x.name)) || TACTICS_DB[26];
+      const traits = (obj.tr || []).map((tName) => {
+        const u = UNIQUE_TRAITS_DB.find((x) => String(tName).includes(x.name));
+        const g = GENERAL_TRAITS_DB.find((x) => String(tName).includes(x.name));
+        return { name: String(tName), detail: u ? u.eff : g ? g.eff : "共有武将特性" };
+      });
+      const lea = Number(obj.l) || 70;
+      const val = Number(obj.v) || 70;
+      const intel = Number(obj.i) || 75;
+      const pol = Number(obj.p) || 70;
+      return {
+        name: obj.n || "不明武将",
+        title: obj.t || "新進気鋭の将",
+        rank: Number(obj.r) || 20,
+        height: Number(obj.h) || 170,
+        sports: obj.s || "none",
+        role: obj.o || "balanced",
+        lea, val, intel, pol,
+        total: lea + val + intel + pol,
+        aiLevel: ["S", "A", "B", "C", "D"].includes(obj.a) ? obj.a : "B",
+        tactic: foundTactic,
+        traits,
+        comment: obj.c || "共有コード経由で名鑑に登録された武将。",
+        breakdown: getRankTierInfo(Number(obj.r) || 20),
+        updatedAt: Date.now()
+      };
+    }
+
+    function checkIncomingPayload() {
+      try {
+        const searchStr = window.location.search;
+        const params = new URLSearchParams(searchStr);
+        const code = params.get("busho");
+        if (code) {
+          const decoded = decodeSharePayload(code);
+          if (decoded) {
+            upsertRosterItem(decoded);
+            showToast(`共有された武将「${decoded.name}」を名鑑に自動追加しました！`);
+            history.replaceState(null, "", location.pathname);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. 順位比重強化＆自動判定アルゴリズム
+    // =========================================================================
+    function getRankTierInfo(rank) {
+      const r = Math.max(1, Math.min(43, Number(rank) || 22));
+      if (r <= 3) return { tier: "神童・首席クラス（1〜3位/43）", intBonus: 14, intFloor: 87, intCap: 98, polBonus: 10, polFloor: 82, leaBonus: 4, aiBoost: 1 };
+      if (r <= 8) return { tier: "一桁上位精鋭（4〜8位/43）", intBonus: 10, intFloor: 83, intCap: 92, polBonus: 7, polFloor: 78, leaBonus: 3, aiBoost: 1 };
+      if (r <= 15) return { tier: "上位実力層（9〜15位/43）", intBonus: 4, intFloor: 72, intCap: 81, polBonus: 3, polFloor: 70, leaBonus: 1, aiBoost: 0 };
+      if (r <= 25) return { tier: "中堅層（16〜25位/43）", intBonus: 0, intFloor: 60, intCap: 76, polBonus: 0, polFloor: 60, leaBonus: 0, aiBoost: 0 };
+      if (r <= 35) return { tier: "やや下位層（26〜35位/43）", intBonus: -4, intFloor: 50, intCap: 72, polBonus: -3, polFloor: 52, leaBonus: -1, aiBoost: 0 };
+      return { tier: "下位層（36〜43位/43）", intBonus: -7, intFloor: 45, intCap: 68, polBonus: -6, polFloor: 48, leaBonus: -2, aiBoost: -1 };
+    }
+
+    function detectBioFeats(bioText) {
+      const text = (bioText || "").toLowerCase();
+      const countHits = (kws) => kws.filter((k) => text.includes(k)).length;
+      return {
+        intelHits: countHits(["開発", "アプリ", "プログラミング", "情報", "偏差値", "数学", "将棋", "チェス", "全国", "受賞", "研究", "設計", "解析", "ai", "優勝", "toeic", "パラド"]),
+        adminHits: countHits(["生徒会", "委員長", "会計", "書記", "資格", "簿記", "継続", "皆勤", "運営", "マネージャー"]),
+        leadHits: countHits(["部長", "キャプテン", "リーダー", "主将", "代表", "団長", "統括", "班長"]),
+        valorHits: countHits(["武道", "空手", "柔道", "剣道", "ボクシング", "県大会", "全国大会", "筋トレ", "陸上", "サッカー", "野球", "バスケ", "テニス", "水泳", "握力"])
+      };
+    }
+
+    function computeAssessment(payload) {
+      const { name, title, rank, height, sports, role, bio, answers } = payload;
+      const tier = getRankTierInfo(rank);
+      const feats = detectBioFeats(bio);
+
+      const sumLea = answers.q1 + answers.q2 + answers.q3 + answers.q4;
+      const sumVal = answers.q5 + answers.q6 + answers.q7 + answers.q8;
+      const sumInt = answers.q9 + answers.q10 + answers.q11 + answers.q12;
+      const sumPol = answers.q13 + answers.q14 + answers.q15 + answers.q16;
+
+      let lea = Math.round(48 + (sumLea - 4) * 1.85 + tier.leaBonus + feats.leadHits * 2.5);
+      if (role === "commander") lea += 4;
+
+      let val = Math.round(46 + (sumVal - 4) * 1.9 + feats.valorHits * 2);
+      if (role === "vanguard") val += 4;
+      if (height >= 178) val += 2;
+      if (height <= 161) val += 1;
+
+      let valCap = 95;
+      if (sports === "none") valCap = 77;
+      else if (sports === "recreation") valCap = 82;
+      else if (sports === "club_regular") valCap = 89;
+      val = Math.min(valCap, val);
+
+      const selfIntBase = 54 + (sumInt - 4) * 1.25;
+      const roleIntBonus = role === "strategist" ? 2 : 0;
+      const featIntBonus = Math.min(4, feats.intelHits * 1.5);
+      let intel = Math.round(selfIntBase + tier.intBonus + roleIntBonus + featIntBonus);
+
+      const effectiveIntCap = feats.intelHits >= 2 ? Math.min(99, tier.intCap + 3) : tier.intCap;
+      intel = Math.max(tier.intFloor, Math.min(effectiveIntCap, intel));
+
+      const selfPolBase = 54 + (sumPol - 4) * 1.35;
+      const rolePolBonus = role === "admin" ? 3 : 0;
+      const featPolBonus = Math.min(4, feats.adminHits * 1.5);
+      let pol = Math.round(selfPolBase + tier.polBonus + rolePolBonus + featPolBonus);
+      pol = Math.max(tier.polFloor, Math.min(96, pol));
+
+      const clamp = (n) => Math.max(45, Math.min(99, Math.round(n)));
+      lea = clamp(lea);
+      val = clamp(val);
+      intel = clamp(intel);
+      pol = clamp(pol);
+      const total = lea + val + intel + pol;
+
+      const effectiveTotalForAi = total + tier.aiBoost * 10;
+      let aiLevel = "C";
+      if (effectiveTotalForAi >= 335) aiLevel = "S";
+      else if (effectiveTotalForAi >= 305) aiLevel = "A";
+      else if (effectiveTotalForAi >= 275) aiLevel = "B";
+      else if (effectiveTotalForAi >= 245) aiLevel = "C";
+      else aiLevel = "D";
+
+      let selectedTactic = TACTICS_DB[26];
+      if (intel >= 86 && rank <= 5) selectedTactic = TACTICS_DB.find((t) => t.name === "表裏比興");
+      else if (intel >= 83 && rank <= 8) selectedTactic = TACTICS_DB.find((t) => t.name === "天の時");
+      else if (intel >= 79 && role === "strategist") selectedTactic = TACTICS_DB.find((t) => t.name === "水の如し");
+      else if (intel >= 76 && pol >= 78) selectedTactic = TACTICS_DB.find((t) => t.name === "智の一矢");
+      else if (val >= 84) selectedTactic = TACTICS_DB.find((t) => t.name === "蜻蛉切");
+      else if (val >= 78 && height <= 162) selectedTactic = TACTICS_DB.find((t) => t.name === "井伊の赤鬼");
+      else if (lea >= 82) selectedTactic = TACTICS_DB.find((t) => t.name === "独眼竜");
+      else if (pol >= 80) selectedTactic = TACTICS_DB.find((t) => t.name === "百万一心");
+      else selectedTactic = TACTICS_DB.find((t) => t.name === "義の采配");
+
+      const pickedTraits = [];
+      if (rank <= 3) pickedTraits.push({ name: "連歌百韻", detail: "施設・政策・具申期間50%短縮＆全具申可能（明智光秀固有）" });
+      else if (rank <= 8) pickedTraits.push({ name: "天下の智", detail: "敵要所・重要設備の初回制圧時に全敵部隊体力-50%（小早川隆景固有）" });
+      else if (rank <= 15) pickedTraits.push({ name: "深謀", detail: "調略成功率+20%・暗躍と重複（片倉小十郎固有）" });
+      else pickedTraits.push({ name: "一所懸命", detail: "同一城の郡の集落掌握速度上昇（LV1:+10%〜LV5:+30%）" });
+
+      if (feats.intelHits >= 1 || role === "strategist") pickedTraits.push({ name: "築城名手", detail: "増築可能な城下施設をLV2で新規建築可能（加藤清正・藤堂高虎固有）" });
+      else if (lea >= 80) pickedTraits.push({ name: "一番槍", detail: "戦場で一番槍をとると自部隊の攻撃+15（伊達成実ほか固有）" });
+      else pickedTraits.push({ name: "作事", detail: "城下施設の建設効率上昇（LV1:+15%〜LV5:+50%）" });
+
+      if (height <= 162) pickedTraits.push({ name: "地の利", detail: "小柄な体格を活かした機動力。自主要所襲撃時に機動+20" });
+      else if (sports === "none") pickedTraits.push({ name: "老當益壮", detail: "無理な突撃を避け移動中でも体力回復可能（朝倉宗滴固有）" });
+      else pickedTraits.push({ name: "七難八苦", detail: "残兵力30%以下で戦法ゲージ回復速度2倍（山中鹿之介固有）" });
+
+      const autoTitle =
+        rank <= 3 ? "西播磨の神童" :
+        rank <= 8 ? "一桁の鬼謀軍師" :
+        val >= 85 ? "一騎当千の猛将" :
+        intel >= 80 ? "理知の参謀" :
+        lea >= 80 ? "頼れる大将器" : "新進気鋭の若武者";
+
+      const comment =
+        `43人中${rank}位（${tier.tier}）の客観成績を軸に自動査定。` +
+        `知略は自己評価素点（${Math.round(selfIntBase)}）に順位補正（${tier.intBonus >= 0 ? "+" + tier.intBonus : tier.intBonus}）${featIntBonus > 0 ? `＋実績補正(+${featIntBonus})` : ""}を反映し「${intel}」と算出。` +
+        `${rank <= 8 ? "一桁順位の確かな地頭力が光り、軍師・参謀枠として一線級の活躍が期待できる。" : rank <= 15 ? "上位圏の思考力と実績を備え、一桁勢を脅かす実力者。" : "実務と順位を積み上げることでさらなる飛躍が見込める。"}`;
+
+      return {
+        name,
+        title: title || autoTitle,
+        rank: Number(rank),
+        height: Number(height),
+        sports,
+        role,
+        lea, val, intel, pol, total, aiLevel,
+        tactic: selectedTactic,
+        traits: pickedTraits,
+        comment,
+        breakdown: { tierLabel: tier.tier, intBonus: tier.intBonus, polBonus: tier.polBonus, effectiveIntCap },
+        updatedAt: Date.now()
+      };
+    }
+
+    // =========================================================================
+    // 5. UI描画・イベント処理
+    // =========================================================================
+    function getGrade(val) {
+      if (val >= 90) return { label: "S", cls: "rank-s" };
+      if (val >= 80) return { label: "A", cls: "rank-a" };
+      if (val >= 70) return { label: "B", cls: "rank-b" };
+      if (val >= 60) return { label: "C", cls: "rank-c" };
+      return { label: "D", cls: "rank-d" };
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 3500);
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = QUESTIONS.map((q, idx) => {
+        const catColor =
+          q.cat === "統率" ? "text-amber-300 border-amber-500/40 bg-amber-950/30" :
+          q.cat === "武勇" ? "text-red-300 border-red-500/40 bg-red-950/30" :
+          q.cat === "知略" ? "text-sky-300 border-sky-500/40 bg-sky-950/30" :
+                             "text-emerald-300 border-emerald-500/40 bg-emerald-950/30";
+        return `
+          <div class="bg-slate-900/75 rounded-xl p-3.5 border border-slate-800 space-y-2.5">
+            <div class="flex items-start gap-2">
+              <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded border ${catColor}">Q${idx + 1}・${q.cat}</span>
+              <p class="text-xs text-slate-200 leading-relaxed">${q.text}</p>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 pt-1">
+              ${[1, 2, 3, 4, 5].map((num) => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="${q.id}" value="${num}" ${num === 3 ? "checked" : ""} class="peer sr-only" />
+                  <div class="text-center py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-slate-400 peer-checked:bg-amber-500 peer-checked:text-slate-950 peer-checked:border-amber-300 transition">
+                    ${num}
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function drawRadarChart(lea, val, intel, pol) {
+      const canvas = document.getElementById("radarCanvas");
+      const dpr = window.devicePixelRatio || 1;
+      const size = 250;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const cx = size / 2, cy = size / 2, maxR = 82;
+      ctx.clearRect(0, 0, size, size);
+
+      [0.25, 0.5, 0.75, 1.0].forEach((ratio) => {
+        const r = maxR * ratio;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r, cy);
+        ctx.lineTo(cx, cy + r);
+        ctx.lineTo(cx - r, cy);
+        ctx.closePath();
+        ctx.strokeStyle = ratio === 1.0 ? "rgba(245, 158, 11, 0.45)" : "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = ratio === 1.0 ? 1.5 : 1;
+        ctx.stroke();
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
+      ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.stroke();
+
+      const pts = [
+        { x: cx, y: cy - maxR * (lea / 100) },
+        { x: cx + maxR * (val / 100), y: cy },
+        { x: cx, y: cy + maxR * (intel / 100) },
+        { x: cx - maxR * (pol / 100), y: cy }
+      ];
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      pts.slice(1).forEach((p) => ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(245, 158, 11, 0.28)";
+      ctx.fill();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      pts.forEach((pt) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#fef08a";
+        ctx.fill();
+      });
+
+      ctx.font = "bold 12px 'Noto Sans JP', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fcd34d"; ctx.fillText(`統率 ${lea}`, cx, cy - maxR - 12);
+      ctx.fillStyle = "#38bdf8"; ctx.fillText(`知略 ${intel}`, cx, cy + maxR + 22);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#f87171"; ctx.fillText("武勇", cx + maxR + 8, cy - 2); ctx.fillText(`${val}`, cx + maxR + 8, cy + 13);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#34d399"; ctx.fillText("政務", cx - maxR - 8, cy - 2); ctx.fillText(`${pol}`, cx - maxR - 8, cy + 13);
+    }
+
+    function displayAssessmentResult(res) {
+      currentAssessment = res;
+      const sec = document.getElementById("resultSection");
+      sec.classList.remove("hidden");
+
+      document.getElementById("resRankBadge").textContent = `クラス${res.rank}位 / 43人中`;
+      const aiBadge = document.getElementById("resAiBadge");
+      aiBadge.textContent = `AIレベル：${res.aiLevel}`;
+      aiBadge.className = `px-2.5 py-0.5 rounded-md text-xs font-black rank-${res.aiLevel.toLowerCase()}`;
+
+      document.getElementById("resTitle").textContent = `【${res.title}】`;
+      document.getElementById("resName").textContent = res.name;
+      document.getElementById("resTotal").textContent = res.total;
+
+      const bd = res.breakdown || getRankTierInfo(res.rank);
+      const intBonusStr = bd.intBonus >= 0 ? `+${bd.intBonus}` : `${bd.intBonus}`;
+      const polBonusStr = bd.polBonus >= 0 ? `+${bd.polBonus}` : `${bd.polBonus}`;
+      document.getElementById("resBreakdownBox").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-amber-300">📊 順位評価区分：${bd.tierLabel}</span>
+          <span class="text-[11px] text-slate-300">
+            知略順位補正：<strong class="text-sky-300">${intBonusStr}</strong>（帯域上限 ${bd.effectiveIntCap || bd.intCap}） /
+            政務順位補正：<strong class="text-emerald-300">${polBonusStr}</strong>
+          </span>
+        </div>
+      `;
+
+      document.getElementById("intRankDeltaTag").textContent = `[順位補正 ${intBonusStr}]`;
+      document.getElementById("polRankDeltaTag").textContent = `[順位補正 ${polBonusStr}]`;
+
+      const applyStat = (key, val) => {
+        const g = getGrade(val);
+        document.getElementById(`statVal${key}`).textContent = val;
+        document.getElementById(`statBar${key}`).style.width = `${val}%`;
+        const badge = document.getElementById(`statGrade${key}`);
+        badge.textContent = g.label;
+        badge.className = `px-2 py-0.5 rounded text-xs font-black ${g.cls}`;
+      };
+      applyStat("Lea", res.lea);
+      applyStat("Val", res.val);
+      applyStat("Int", res.intel);
+      applyStat("Pol", res.pol);
+
+      drawRadarChart(res.lea, res.val, res.intel, res.pol);
+
+      document.getElementById("resTacticName").textContent = `${res.tactic.name}（元武将：${res.tactic.officer}）`;
+      document.getElementById("resTacticMeta").textContent = `${res.tactic.stat}依存 / CT ${res.tactic.ct}`;
+      document.getElementById("resTacticEffect").textContent = `${res.tactic.eff1} ／ ${res.tactic.eff2}`;
+      document.getElementById("resTacticNote").textContent = res.tactic.note;
+
+      document.getElementById("resTraitsList").innerHTML = res.traits
+        .map((tr) => `
+          <div class="bg-slate-950/80 px-3 py-2 rounded-lg border border-slate-800">
+            <p class="text-xs font-bold text-amber-200">◆ ${esc(tr.name)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${esc(tr.detail)}</p>
+          </div>
+        `).join("");
+
+      document.getElementById("resComment").textContent = res.comment;
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.getElementById("assessForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const answers = {};
+      QUESTIONS.forEach((q) => {
+        const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+        answers[q.id] = checked ? Number(checked.value) : 3;
+      });
+
+      const payload = {
+        name: document.getElementById("inputName").value.trim(),
+        title: document.getElementById("inputTitle").value.trim(),
+        rank: Number(document.getElementById("inputRank").value),
+        height: Number(document.getElementById("inputHeight").value) || 170,
+        sports: document.getElementById("inputSports").value,
+        role: document.getElementById("inputRole").value,
+        bio: document.getElementById("inputBio").value.trim(),
+        answers
+      };
+
+      const res = computeAssessment(payload);
+      upsertRosterItem(res);
+      displayAssessmentResult(res);
+      showToast(`「${res.name}」の自動査定が完了し、名鑑に登録しました！`);
+    });
+
+    document.getElementById("shareResultBtn").addEventListener("click", async () => {
+      if (!currentAssessment) return;
+      const code = encodeSharePayload(currentAssessment);
+      const siteUrl = detectPublicSiteUrl();
+      const shareText =
+        `【戦国武将 ガチ査定結果】\n` +
+        `武将名：${currentAssessment.name}（${currentAssessment.rank}位/43人）\n` +
+        `異名：【${currentAssessment.title}】\n` +
+        `統率:${currentAssessment.lea} / 武勇:${currentAssessment.val} / 知略:${currentAssessment.intel} / 政務:${currentAssessment.pol}（合計:${currentAssessment.total} / AI:${currentAssessment.aiLevel}）\n` +
+        `戦法：${currentAssessment.tactic?.name}｜特性：${(currentAssessment.traits || []).map((t) => t.name).join("・")}\n` +
+        (siteUrl ? `▼名鑑サイトURL：\n${siteUrl}?busho=${code}\n` : "") +
+        `BUSHO_CODE:${code}`;
+
+      try {
+        await navigator.clipboard.writeText(shareText);
+        showToast("友達送信用テキスト＆共有コードをコピーしました！LINEに貼り付けて送れます。");
+      } catch (e) {
+        prompt("以下をコピーして友達に送ってください：", shareText);
+      }
+    });
+
+    function switchTab(target) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.className = b.dataset.tab === target
+          ? "tab-btn flex-1 py-2.5 text-xs sm:text-sm font-bold text-amber-300 border-b-2 border-amber-400 transition"
+          : "tab-btn flex-1 py-2.5 text-xs sm:text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition";
+      });
+      ["assess", "roster", "ranking"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("quickImportHeaderBtn").addEventListener("click", () => {
+      switchTab("roster");
+      document.getElementById("importPanel").classList.remove("hidden");
+      document.getElementById("importTextArea").focus();
+    });
+    document.getElementById("openImportBtn").addEventListener("click", () => {
+      document.getElementById("importPanel").classList.remove("hidden");
+    });
+    document.getElementById("closeImportBtn").addEventListener("click", () => {
+      document.getElementById("importPanel").classList.add("hidden");
+    });
+    document.getElementById("execImportBtn").addEventListener("click", () => {
+      const raw = document.getElementById("importTextArea").value;
+      try {
+        const item = decodeSharePayload(raw);
+        if (!item) throw new Error("invalid");
+        upsertRosterItem(item);
+        document.getElementById("importTextArea").value = "";
+        document.getElementById("importPanel").classList.add("hidden");
+        showToast(`「${item.name}」を武将名鑑に追加しました！`);
+      } catch (e) {
+        showToast("結果コードを読み取れませんでした。送られてきた文章をそのまま貼り付けてください。");
+      }
+    });
+
+    function renderRoster() {
+      const grid = document.getElementById("rosterGrid");
+      const query = document.getElementById("rosterSearchInput").value.trim().toLowerCase();
+      const sortBy = document.getElementById("rosterSortSelect").value;
+
+      let filtered = rosterList.filter((item) => {
+        if (!query) return true;
+        return `${item.name} ${item.title} ${item.tactic?.name || ""} ${(item.traits || []).map((t) => t.name).join(" ")}`.toLowerCase().includes(query);
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === "rank") return (a.rank || 99) - (b.rank || 99);
+        if (sortBy === "int") return b.intel - a.intel;
+        if (sortBy === "lea") return b.lea - a.lea;
+        if (sortBy === "val") return b.val - a.val;
+        if (sortBy === "pol") return b.pol - a.pol;
+        return b.total - a.total;
+      });
+
+      grid.innerHTML = filtered.map((b) => `
+        <div class="sengoku-card rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40">${esc(b.rank)}位 / 43人</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-black rank-${(b.aiLevel || "B").toLowerCase()}">AI:${b.aiLevel || "B"}</span>
+                </div>
+                <p class="text-[11px] text-amber-400 font-bold mt-1">【${esc(b.title)}】</p>
+                <h4 class="font-serif-jp font-black text-lg text-white">${esc(b.name)}</h4>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">合計</span>
+                <span class="font-serif-jp font-black text-xl text-amber-300">${esc(b.total)}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 mt-3 text-center">
+              <div class="bg-slate-900/90 rounded-lg py-1.5 border border-slate-800"><span class="text-[10px] text-amber-300 block">統率</span><span class="font-serif-jp font-black text-sm text-white">${esc(b.lea)}</span></div>
+              <div class="bg-slate-900/90 rounded-lg py-1.5 border border-slate-800"><span class="text-[10px] text-red-400 block">武勇</span><span class="font-serif-jp font-black text-sm text-white">${esc(b.val)}</span></div>
+              <div class="bg-slate-900/90 rounded-lg py-1.5 border border-sky-500/40"><span class="text-[10px] text-sky-300 block">知略</span><span class="font-serif-jp font-black text-sm text-sky-200">${esc(b.intel)}</span></div>
+              <div class="bg-slate-900/90 rounded-lg py-1.5 border border-slate-800"><span class="text-[10px] text-emerald-300 block">政務</span><span class="font-serif-jp font-black text-sm text-white">${esc(b.pol)}</span></div>
+            </div>
+            <div class="mt-3 text-[11px] space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/90">
+              <p class="text-red-300 font-bold">🔥 戦法：${esc(b.tactic?.name || "-")}</p>
+              <p class="text-amber-200">⚡ 特性：${esc((b.traits || []).map((t) => t.name).join("・"))}</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800 pt-2">${esc(b.comment)}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("rosterSearchInput").addEventListener("input", renderRoster);
+    document.getElementById("rosterSortSelect").addEventListener("change", renderRoster);
+
+    function renderRanking() {
+      const listEl = document.getElementById("rankingList");
+      const sorted = [...rosterList].sort((a, b) => {
+        if (currentRankingCat === "int") return b.intel - a.intel;
+        if (currentRankingCat === "lea") return b.lea - a.lea;
+        if (currentRankingCat === "val") return b.val - a.val;
+        if (currentRankingCat === "pol") return b.pol - a.pol;
+        return b.total - a.total;
+      });
+      listEl.innerHTML = sorted.map((b, i) => {
+        const score = currentRankingCat === "int" ? b.intel : currentRankingCat === "lea" ? b.lea : currentRankingCat === "val" ? b.val : currentRankingCat === "pol" ? b.pol : b.total;
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}位`;
+        return `
+          <div class="flex items-center justify-between gap-3 bg-slate-900/90 px-3.5 py-2.5 rounded-xl border ${i === 0 ? "border-amber-400/60" : "border-slate-800"}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-serif-jp font-black text-sm w-8 text-center text-amber-300 shrink-0">${medal}</span>
+              <div class="truncate">
+                <p class="text-sm font-bold text-white truncate">${esc(b.name)} <span class="text-[11px] text-amber-400 font-normal">(${esc(b.rank)}位/43人)</span></p>
+                <p class="text-[11px] text-slate-400 truncate">統${esc(b.lea)} / 武${esc(b.val)} / 知${esc(b.intel)} / 政${esc(b.pol)}</p>
+              </div>
+            </div>
+            <span class="font-serif-jp font-black text-lg text-amber-300 shrink-0">${esc(score)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".rk-cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentRankingCat = btn.dataset.cat;
+        document.querySelectorAll(".rk-cat-btn").forEach((b) => {
+          b.className = "rk-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300";
+        });
+        btn.className = "rk-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950";
+        renderRanking();
+      });
+    });
+
+    function renderDictionary() {
+      const q = document.getElementById("dictSearchInput").value.trim().toLowerCase();
+      const type = document.getElementById("dictTypeFilter").value;
+      const box = document.getElementById("dictContent");
+      const allItems = [
+        ...TACTICS_DB.map((t) => ({ kind: "tactic", badge: `固有戦法・${t.stat}`, badgeCls: "bg-red-950 text-red-200 border-red-700/60", title: `${t.name}（${t.officer} / CT:${t.ct}）`, desc: `${t.eff1} ／ ${t.eff2} ｜ ${t.note}` })),
+        ...UNIQUE_TRAITS_DB.map((u) => ({ kind: "unique_trait", badge: `固有特性・${u.rank}`, badgeCls: "bg-amber-950 text-amber-200 border-amber-700/60", title: `${u.name}（${u.officer}）`, desc: u.eff })),
+        ...GENERAL_TRAITS_DB.map((g) => ({ kind: "general_trait", badge: g.cat, badgeCls: "bg-sky-950 text-sky-200 border-sky-700/60", title: g.name, desc: g.eff }))
+      ];
+      const filtered = allItems.filter((item) => (type === "all" || item.kind === type) && (!q || `${item.title} ${item.desc} ${item.badge}`.toLowerCase().includes(q)));
+      box.innerHTML = filtered.map((it) => `
+        <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+          <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded border mr-1.5 ${it.badgeCls}">${it.badge}</span>
+          <span class="font-bold text-amber-200">${it.title}</span>
+          <p class="text-[11px] text-slate-300 mt-1">${it.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("openDictBtn").addEventListener("click", () => { renderDictionary(); document.getElementById("dictModal").classList.remove("hidden"); });
+    document.getElementById("closeDictBtn").addEventListener("click", () => document.getElementById("dictModal").classList.add("hidden"));
+    document.getElementById("dictSearchInput").addEventListener("input", renderDictionary);
+    document.getElementById("dictTypeFilter").addEventListener("change", renderDictionary);
+
+    // 初期化実行
+    renderQuestions();
+    loadRoster();
+    checkIncomingPayload();
+    document.getElementById("rosterCount").textContent = rosterList.length;
+    renderRoster();
+    renderRanking();
+  </script>
+</body>
+</html>
