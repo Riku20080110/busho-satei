@@ -834,7 +834,7 @@
       {"name": "魔王", "effect": "自部隊が郡を制圧するごとにその出陣中、能力上昇", "holder": "織田信長", "rank": "大名時発動", "note": "群制圧毎に攻防包囲＋1", "tags": ["innovator", "commander", "tech", "genius"]},
       {"name": "覇王", "effect": "自部隊が敵勢力の郡を攻めるときの制圧速度上昇", "holder": "織田信長", "rank": "大名時発動", "note": "郡を即時制圧", "tags": ["innovator", "commander", "tech", "vanguard", "power"]},
       {"name": "人たらし", "effect": "配下武将の忠誠上昇、最高位の能力上昇", "holder": "豊臣秀吉", "rank": "城主以上発動", "note": "配下武将の一番高い能力値が2増加、忠誠が2増加", "tags": ["negotiation", "commander", "merchant"]},
-      {"name": "立身出世", "effect": "自身の勲功の獲得増加", "holder": "豊臣秀吉", "rank": "大名以外発動", "note": "獲得勲功が100%増加", "tags": ["negotiation", "commander", "admin", "architect"]},
+      {"name": "立身出世", "effect": "自身の勲功の獲得増加", "holder": "豊臣秀吉", "rank": "大名以外発動", "note": "獲得勲功が100%増加", "tags": ["reversal", "negotiation"]},
       {"name": "三河武士", "effect": "部隊長のとき、相性◎の配下武将数だけ防御上昇", "holder": "徳川家康", "rank": "城主以上発動", "note": "所持武将が城主の城の相性◎の代官や領主数×5", "tags": ["defense", "stamina", "admin"]},
       {"name": "古狸", "effect": "大名のとき、他勢力が従属しやすくなる", "holder": "徳川家康", "rank": "大名時発動", "note": "交渉の従属で威信差による必要な兵力差を1段階緩和", "tags": ["defense", "stamina", "negotiation"]},
       {"name": "人は城", "effect": "自部隊と周囲の味方部隊の防御が大幅に増加", "holder": "武田信玄", "rank": "大名時発動", "note": "自部隊含む隣の郡までの味方部隊の防御＋8", "tags": ["commander", "admin", "balanced"]},
@@ -1611,8 +1611,16 @@
       const traitSlots = total >= 350 ? 3 : total >= 290 ? 2 : 1;
       const maxUnique = traitSlots >= 3 ? 2 : 1;
       const uniqueCount = () => chosenTraits.filter(x => x._type === '固有').length;
+      // 固有（金）特性は全員に最低1つ確定：最もスコアの高い固有特性を先に確保
+      const bestUnique = scoredTraits.find(c => c.item._type === '固有');
+      if (bestUnique) {
+        chosenTraits.push(bestUnique.item);
+        const pt0 = (bestUnique.item.tags && bestUnique.item.tags[0]) || '';
+        if (pt0) usedMainTags.add(pt0);
+      }
       for (const cand of scoredTraits) {
         if (chosenTraits.length >= traitSlots) break;
+        if (chosenTraits.some(x => x.name === cand.item.name)) continue;
         if (cand.item._type === '固有' && uniqueCount() >= maxUnique) continue;
         const primaryTag = (cand.item.tags && cand.item.tags[0]) || '';
         // 3枠が全く同じ方向性に偏りすぎるのを防止（多様性確保）
