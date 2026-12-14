@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>戦国武将 ガチ査定＆共有武将名鑑｜四能力客観指標×出自・思想・信仰×全247種強化AI</title>
+  <title>戦国武将 ガチ査定＆共有武将名鑑｜四能力客観指標×出自・思想・信仰×全241種強化AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,7 +48,7 @@
             戦国武将 ガチ査定＆共有武将名鑑
           </h1>
           <p class="text-[11px] text-slate-400">
-            四能力客観指標×出自・思想・信仰×『信長の野望・新生PK』全247種強化AI
+            四能力客観指標×出自・思想・信仰×『信長の野望・新生PK』全241種強化AI
           </p>
         </div>
       </div>
@@ -58,7 +58,7 @@
           📥 友達の結果を取込
         </button>
         <button id="openDictBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/50 text-amber-200 text-xs font-bold transition">
-          📖 PK全247種辞書
+          📖 PK全241種辞書
         </button>
         <button id="toggleAdminBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-bold transition">
           🔑 管理
@@ -416,7 +416,7 @@
         <!-- 査定実行ボタン -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
           <button type="submit" id="submitAssessBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-amber-600 hover:from-red-600 hover:to-amber-500 text-white font-serif-jp font-black text-base tracking-wider shadow-lg shadow-red-950/60 border border-amber-300/40 transition">
-            ⚖️ 全247種・超強化内蔵AIでガチ査定する
+            ⚖️ 全241種・超強化内蔵AIでガチ査定する
           </button>
         </div>
       </form>
@@ -434,7 +434,7 @@
                   AIレベル：A
                 </span>
                 <span id="resEngineUsedBadge" class="px-2 py-0.5 rounded text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-700/60">
-                  全247種・強化内蔵AI解析
+                  全241種・強化内蔵AI解析
                 </span>
               </div>
               <p id="resTitle" class="text-xs sm:text-sm text-amber-400 font-bold mt-2">異名</p>
@@ -572,7 +572,7 @@
 
             <div class="bg-slate-900/90 rounded-xl p-4 border border-amber-500/40">
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-amber-300">⚡ AI判定・特性＆個性（全104種）</span>
+                <span class="text-xs font-bold text-amber-300">⚡ AI判定・特性＆個性（全98種）</span>
                 <span class="text-[11px] text-slate-400">最適シナジー3枠</span>
               </div>
               <div id="resTraitsList" class="space-y-2 mt-1"></div>
@@ -726,12 +726,12 @@
     </section>
   </main>
 
-  <!-- ==================== PK全247種辞書モーダル ==================== -->
+  <!-- ==================== PK全241種辞書モーダル ==================== -->
   <div id="dictModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="sengoku-card rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col border border-amber-400/50">
       <div class="p-4 border-b border-slate-700 flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-jp font-black text-base sm:text-lg text-amber-300">📖 『信長の野望・新生PK』全247種 マスター辞書</h3>
+          <h3 class="font-serif-jp font-black text-base sm:text-lg text-amber-300">📖 『信長の野望・新生PK』全241種 マスター辞書</h3>
           <p class="text-[11px] text-slate-400">固有戦法45・固有特性74・汎用特性30・家宰特性41・奉行特性57（戦国本編準拠）</p>
         </div>
         <button id="closeDictBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">✕ 閉じる</button>
@@ -739,9 +739,9 @@
       <div class="p-3 border-b border-slate-800 flex flex-wrap items-center gap-2 bg-slate-950/60">
         <input type="text" id="dictSearchInput" placeholder="戦法名・特性名・家宰名・奉行名・所持武将・効果で検索..." class="flex-1 min-w-[180px] rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
         <select id="dictTypeFilter" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
-          <option value="all">すべて表示（247種）</option>
+          <option value="all">すべて表示（241種）</option>
           <option value="tactic">固有戦法（45種）</option>
-          <option value="unique_trait">固有特性（74種）</option>
+          <option value="unique_trait">固有特性（68種）</option>
           <option value="general_trait">汎用特性・個性（30種）</option>
           <option value="karo">家宰特性（全41種：固有7＋汎用34）</option>
           <option value="bugyo">奉行特性（全57種：固有32＋汎用25）</option>
@@ -780,165 +780,159 @@
       { id: 'q16', stat: 'pol', label: '政務', text: '予期せぬトラブルが起きても、冷静に実務を処理して立て直せる' }
     ];
 
-    // ==================== 1. 固有戦法（全45種：武勇25＋知略20） ====================
+    // ==================== 1. 固有戦法（全45種） ====================
     const PK_TACTICS = [
-      { name: '三段撃ち', stat: '武勇', effect: '兵力減少(180) / 防御低下(30)', ct: 1200, holder: '織田信長', note: '新技術と合理的運用で敵陣を殲滅する革新戦法', tags: ['innovator', 'tech', 'commander', 'vanguard'] },
-      { name: '軍神', stat: '武勇', effect: '兵力減少(160) / 攻撃上昇(40)', ct: 1150, holder: '上杉謙信', note: '圧倒的な突破力と義の闘志で敵を粉砕する戦神の奥義', tags: ['vanguard', 'power', 'combat', 'justice'] },
-      { name: '五色備', stat: '武勇', effect: '攻撃上昇(30) / 防御上昇(30)', ct: 1100, holder: '北条氏康', note: '組織力と攻守の完璧なバランスで戦線を制圧する', tags: ['commander', 'defense', 'balanced', 'admin'] },
-      { name: '独眼竜', stat: '武勇', effect: '兵力減少(140) / 防御低下(25)', ct: 1125, holder: '伊達政宗', note: '野心と俊敏な機動で格上にも斬り込む伊達流の奥義', tags: ['commander', 'speed', 'innovator', 'vanguard'] },
-      { name: '蜻蛉切', stat: '武勇', effect: '兵力減少(180) / 攻撃上昇(40)', ct: 1200, holder: '本多忠勝', note: '圧倒的フィジカルと無敗の豪腕で正面から敵を薙ぎ払う', tags: ['power', 'vanguard', 'combat', 'stamina'] },
-      { name: '釣り野伏せ', stat: '武勇', effect: '兵力減少(150) / 混乱付与', ct: 1150, holder: '島津義弘', note: '劣勢を装い敵を誘い込んで一挙に叩き潰す薩摩の必殺戦術', tags: ['reversal', 'vanguard', 'strategist', 'combat'] },
-      { name: '六文銭', stat: '武勇', effect: '攻撃上昇(45) / 機動上昇(30)', ct: 1050, holder: '真田幸村', note: '決死の覚悟で格上の大軍へ突貫し戦況を覆す逆転の奥義', tags: ['reversal', 'vanguard', 'speed', 'courage'] },
-      { name: '井伊の赤鬼', stat: '武勇', effect: '兵力減少(120) / 機動上昇(25)', ct: 900, holder: '井伊直政', note: '最速クラスの回転力と鋭い踏み込みで先手必勝を決める', tags: ['agility', 'speed', 'vanguard', 'combat'] },
-      { name: '随変流', stat: '武勇', effect: '兵力減少(80) / 防御上昇(30)', ct: 1000, holder: '立花宗茂', note: '正攻法の突破力と揺るがぬ守りを両立する文武両道の名戦法', tags: ['balanced', 'vanguard', 'justice', 'power'] },
-      { name: '豊後の戦神', stat: '武勇', effect: '兵力減少(100) / 防御上昇(40)', ct: 1050, holder: '立花道雪', note: 'いかなる逆境でも隊列を崩さず反撃に転じる不屈の雷撃', tags: ['defense', 'commander', 'reversal', 'justice'] },
-      { name: '無双槍', stat: '武勇', effect: '兵力減少(150) / 攻撃上昇(35)', ct: 1150, holder: '前田利家', note: '剛槍の如き突破力と人望で前線を押し上げるエース戦法', tags: ['vanguard', 'power', 'commander', 'combat'] },
-      { name: '勇士の志', stat: '武勇', effect: '攻撃上昇(30) / 防御低下(10)', ct: 1125, holder: '毛利勝永', note: '捨て身の気迫で敵の防御をこじ開ける猛攻戦法', tags: ['vanguard', 'reversal', 'courage', 'combat'] },
-      { name: '羽州の虎将', stat: '武勇', effect: '攻撃上昇(30) / 防御低下(10)', ct: 1125, holder: '最上義光', note: '豪胆な腕力と老獪な駆け引きを兼ね備えた北国の虎の奥義', tags: ['power', 'negotiation', 'commander', 'vanguard'] },
-      { name: '瓶割り', stat: '武勇', effect: '兵力減少(130) / 攻撃上昇(35)', ct: 1125, holder: '柴田勝家', note: '退路を断つ覚悟と圧倒的突撃力で難局を正面突破する', tags: ['power', 'courage', 'vanguard', 'stamina'] },
-      { name: '虎の咆哮', stat: '武勇', effect: '兵力減少(140) / 防御上昇(25)', ct: 1150, holder: '加藤清正', note: '攻城・野戦の双方で威力を発揮する猛将かつ名築城家の奥義', tags: ['architect', 'power', 'defense', 'vanguard'] },
-      { name: '市松の猛攻', stat: '武勇', effect: '攻撃上昇(40) / 兵力減少(100)', ct: 1100, holder: '福島正則', note: '先陣一番槍の勢いで敵陣を切り裂く生粋の突撃戦法', tags: ['vanguard', 'power', 'courage', 'combat'] },
-      { name: '鬼美濃', stat: '武勇', effect: '防御上昇(40) / 体力回復(25)', ct: 1100, holder: '馬場信春', note: '生涯無傷の鉄壁守備と冷静な戦況判断で味方を守り抜く', tags: ['defense', 'stamina', 'commander', 'balanced'] },
-      { name: '赤備突撃', stat: '武勇', effect: '兵力減少(140) / 機動上昇(30)', ct: 1000, holder: '山県昌景', note: '小兵の俊敏さと神速の踏み込みで敵の懐を貫く電撃戦法', tags: ['agility', 'speed', 'vanguard', 'combat'] },
-      { name: '槍弾正', stat: '武勇', effect: '兵力減少(120) / 攻撃上昇(30)', ct: 1050, holder: '保科正俊', note: '鍛え上げた基本技と的確な槍捌きで敵を討ち取る堅実武勇', tags: ['combat', 'stamina', 'defense', 'vanguard'] },
-      { name: '鬼島津の威', stat: '武勇', effect: '兵力減少(160) / 体力低下(25)', ct: 1150, holder: '島津家久', note: '少数精鋭で敵大軍の体力を削り尽くす実践的戦術の極致', tags: ['strategist', 'vanguard', 'reversal', 'combat'] },
-      { name: '捨奸', stat: '武勇', effect: '防御上昇(35) / 機動低下(99)', ct: 1050, holder: '島津豊久', note: '敵の進撃を完全に足止めし味方の活路を開く決死の殿戦法', tags: ['courage', 'reversal', 'defense', 'vanguard'] },
-      { name: '八咫烏', stat: '武勇', effect: '兵力減少(140) / 敵機動低下(50)', ct: 1050, holder: '鈴木重秀', note: '精密な狙撃と機動力で敵を翻弄する鉄砲傭兵団の秘技', tags: ['tech', 'precision', 'speed', 'vanguard'] },
-      { name: '一領具足', stat: '武勇', effect: '攻撃上昇(25) / 体力回復(20)', ct: 1050, holder: '長宗我部元親', note: '普段の鍛錬と粘り強い継戦力で長期戦を制する土佐軍法', tags: ['stamina', 'commander', 'balanced', 'admin'] },
-      { name: '傾奇御免', stat: '武勇', effect: '攻撃上昇(40) / 混乱付与', ct: 1100, holder: '前田慶次', note: '常識外れの度胸と風流な個性を併せ持つ異能の一撃', tags: ['creative', 'eccentric', 'vanguard', 'reversal'] },
-      { name: '鬼佐竹', stat: '武勇', effect: '兵力減少(130) / 防御低下(25)', ct: 1100, holder: '佐竹義重', note: '正面からの殴り合いで敵を圧倒する坂東屈指の剛腕戦法', tags: ['power', 'vanguard', 'commander', 'combat'] },
-      { name: '風林火山', stat: '知略', effect: '全能力上昇(30) / 混乱回復', ct: 1200, holder: '武田信玄', note: '緻密な準備と圧倒的統率力で全軍を完全統制する帝王学', tags: ['commander', 'strategist', 'balanced', 'admin'] },
-      { name: '百万一心', stat: '知略', effect: '兵力回復(100) / 体力回復(30)', ct: 1150, holder: '毛利元就', note: '全員の力を結集し、謀略と結束で長期戦を勝ち抜く大計', tags: ['strategist', 'commander', 'negotiation', 'admin'] },
-      { name: '表裏比興', stat: '知略', effect: '敵部隊混乱 / 防御低下(35)', ct: 990, holder: '真田昌幸', note: '圧倒的知略と逆転の発想で格上を翻弄する戦国最強クラスの奇策', tags: ['strategist', 'reversal', 'genius', 'negotiation'] },
-      { name: '天の時', stat: '知略', effect: '敵部隊混乱 / 防御低下(30)', ct: 990, holder: '直江兼続', note: '高速回転で戦況を掌握し、理と義で敵の綻びを突く名軍略', tags: ['strategist', 'justice', 'admin', 'commander'] },
-      { name: '水の如し', stat: '知略', effect: '体力回復(25) / 敵部隊混乱', ct: 1050, holder: '黒田官兵衛', note: '論理的思考と柔軟な状況適応力で戦局を支配する天才軍師の計', tags: ['strategist', 'architect', 'genius', 'tech'] },
-      { name: '今孔明', stat: '知略', effect: '敵部隊混乱 / 攻撃低下(35)', ct: 1000, holder: '竹中半兵衛', note: '最小の労力で最大の戦果を上げる冷徹かつ華麗な頭脳戦法', tags: ['strategist', 'genius', 'innovator', 'tech'] },
-      { name: '智の一矢', stat: '知略', effect: '防御上昇(30) / 体力回復(25)', ct: 1050, holder: '小早川隆景', note: '慎重な分析と堅実な実務能力で盤石の勝利を築く王道知略', tags: ['strategist', 'admin', 'defense', 'balanced'] },
-      { name: '義の采配', stat: '知略', effect: '防御上昇(25) / 攻撃上昇(25)', ct: 1050, holder: '石田三成', note: '緻密な兵站管理と仕組み化で組織力を最大化する官僚的采配', tags: ['admin', 'architect', 'justice', 'commander'] },
-      { name: '決死の心得', stat: '知略', effect: '兵力減少(80) / 体力低下(20)', ct: 1325, holder: '藤堂高虎', note: '合理的な築城・設計眼と実利重視の判断で敵の体力を削り切る', tags: ['architect', 'admin', 'strategist', 'tech'] },
-      { name: '天下人の器', stat: '知略', effect: '全味方攻撃上昇(30) / 機動上昇(25)', ct: 1150, holder: '豊臣秀吉', note: '抜群の企画力と人心掌握術で組織の潜在能力を一気に引き出す', tags: ['commander', 'negotiation', 'innovator', 'merchant'] },
-      { name: '葵の威光', stat: '知略', effect: '全味方防御上昇(35) / 混乱回復', ct: 1200, holder: '徳川家康', note: '忍耐強い継続力と堅実な長期戦略で最後に必ず勝利を掴む', tags: ['admin', 'defense', 'stamina', 'commander'] },
-      { name: '敵は本能寺', stat: '知略', effect: '敵部隊混乱 / 体力低下(30)', ct: 1050, holder: '明智光秀', note: '教養と完璧主義の果てに放つ、緻密かつ電撃的な一撃必殺の計', tags: ['genius', 'strategist', 'admin', 'creative'] },
-      { name: '平蜘蛛', stat: '知略', effect: '兵力減少(80) / 体力低下(20)', ct: 1325, holder: '松永久秀', note: '既存の常識を壊す過激な発想と芸術的センスが融合した異端の計', tags: ['eccentric', 'creative', 'innovator', 'strategist'] },
-      { name: '謀神の計', stat: '知略', effect: '敵部隊混乱 / 攻撃低下(30)', ct: 1020, holder: '尼子経久', note: '人の心理と勢力図を先読みし、一手で盤面をひっくり返す老獪な策', tags: ['negotiation', 'strategist', 'reversal', 'genius'] },
-      { name: '梟雄の計', stat: '知略', effect: '敵防御低下(35) / 機動低下(99)', ct: 1050, holder: '斎藤道三', note: '商人の実利感覚と容赦ない合理主義で相手を完全に封じ込める', tags: ['merchant', 'negotiation', 'innovator', 'strategist'] },
-      { name: '大一大万大吉', stat: '知略', effect: '敵攻撃低下(35) / 体力回復(20)', ct: 1050, holder: '大谷吉継', note: '極めて高い分析力と友への信義を貫く名参謀の緻密な布陣', tags: ['strategist', 'justice', 'admin', 'defense'] },
-      { name: '離間の計', stat: '知略', effect: '敵部隊混乱 / 敵機動低下(50)', ct: 1000, holder: '本多正信', note: '裏方から情報戦と人心操作で主君の覇業を支え抜く冷徹な策謀', tags: ['strategist', 'negotiation', 'admin', 'stealth'] },
-      { name: '剛勇の策', stat: '知略', effect: '体力回復(30) / 攻撃上昇(25)', ct: 1250, holder: '黒田長政', note: '知略と前線突破力を兼ね備え、実戦で最適解を体現する二刀流戦法', tags: ['balanced', 'vanguard', 'strategist', 'commander'] },
-      { name: '豊臣の柱石', stat: '知略', effect: '全味方防御上昇(25) / 体力回復(25)', ct: 1100, holder: '豊臣秀長', note: '抜群の調整力と温厚な実務手腕で組織の綻びを完全に修復する', tags: ['admin', 'negotiation', 'commander', 'balanced'] },
-      { name: '海道一の弓取', stat: '知略', effect: '攻撃上昇(25) / 防御上昇(25)', ct: 1100, holder: '今川義元', note: '洗練された教養と法整備・組織運営力で盤石の支配体制を築く', tags: ['creative', 'admin', 'commander', 'noble'] }
+      {"name": "独眼竜", "stat": "武勇", "effect": "敵部隊兵力減少(150) / 敵部隊防御低下(20)", "ct": 1050, "ctText": "1050", "holder": "伊達政宗", "note": "クールタイムも短めで強力な戦法", "tags": ["commander", "speed", "innovator", "vanguard"]},
+      {"name": "軍神", "stat": "武勇", "effect": "敵部隊兵力減少(200) / 敵部隊混乱", "ct": 1400, "ctText": "1400", "holder": "上杉謙信", "note": "敵兵を大幅に削り混乱させるがクールタイムは長め", "tags": ["vanguard", "power", "combat", "justice"]},
+      {"name": "新生", "stat": "武勇", "effect": "自部隊攻撃増加(40) / 自部隊防御増加(40)", "ct": 1000, "ctText": "1000", "holder": "織田信長", "note": "能力増加量が非常に高い", "tags": ["combat", "vanguard", "innovator", "commander", "tech"]},
+      {"name": "三河魂", "stat": "武勇", "effect": "自部隊攻撃増加(30) / 敵部隊攻撃低下(30)", "ct": 1050, "ctText": "1050", "holder": "徳川家康", "note": "家康は固有特性で素の防御を150超えにできる", "tags": ["combat", "vanguard", "defense", "stamina", "admin"]},
+      {"name": "風林火山", "stat": "知略", "effect": "自部隊攻撃増加(50) / 自部隊体力回復(50)", "ct": 1200, "ctText": "1200", "holder": "武田信玄", "note": "攻撃増加、体力回復共に増加量が極めて高い", "tags": ["commander", "strategist", "balanced", "admin"]},
+      {"name": "千成瓢箪", "stat": "知略", "effect": "自部隊体力回復(100) / 自部隊機動増加(50)", "ct": 1150, "ctText": "1150", "holder": "豊臣秀吉", "note": "一気に体力を全快させる", "tags": ["strategist", "genius", "negotiation", "commander", "stamina"]},
+      {"name": "時は今", "stat": "知略", "effect": "自部隊攻撃増加(25) / 敵部隊防御低下(25)", "ct": 1350, "ctText": "1350", "holder": "明智光秀", "note": "防御の低下量が非常に高いが、クールタイムも長い", "tags": ["strategist", "genius", "creative", "tech", "vanguard"]},
+      {"name": "百万一心", "stat": "知略", "effect": "自部隊兵力回復(150) / 自部隊体力回復(50)", "ct": 1175, "ctText": "1175", "holder": "毛利元就", "note": "兵力と体力を大きく回復させるので持久力が非常に高い", "tags": ["strategist", "commander", "negotiation", "admin"]},
+      {"name": "六文銭", "stat": "武勇", "effect": "敵部隊兵力減少(150) / 自部隊攻撃増加(30)", "ct": 1350, "ctText": "1350", "holder": "真田幸村", "note": "効果は高めで昌幸と組み合わせると一気に敵を削っていく", "tags": ["reversal", "vanguard", "speed", "courage"]},
+      {"name": "鬼半蔵", "stat": "武勇", "effect": "敵部隊兵数減少(120) / 敵部隊防御低下(20)", "ct": 1100, "ctText": "1100", "holder": "服部半蔵", "note": "半蔵は補佐に回ることが多く発動機会が少なめ", "tags": ["stealth", "agility", "speed"]},
+      {"name": "雷切丸", "stat": "武勇", "effect": "敵部隊兵数減少(150) / 敵部隊防御低下(15)", "ct": 1050, "ctText": "1050", "holder": "立花道雪", "note": "特に挟撃の際に強い", "tags": ["combat", "vanguard", "courage", "power", "defense"]},
+      {"name": "鬼若子", "stat": "知略", "effect": "自部隊防御増加(30) / 自部隊兵力回復(50)", "ct": 1050, "ctText": "1050(1300)", "holder": "長宗我部元親", "note": "効果とクールタイムは「不撓不屈」に及ばない", "tags": ["strategist", "genius", "sea", "vanguard", "defense"]},
+      {"name": "相模の獅子", "stat": "武勇", "effect": "自部隊防御増加(25) / 自部隊兵力回復(100)", "ct": 1300, "ctText": "1300", "holder": "北条氏康", "note": "同種効果の中では回復量が多め", "tags": ["combat", "vanguard", "defense", "admin", "commander"]},
+      {"name": "十面埋伏", "stat": "知略", "effect": "敵部隊混乱 / 敵部隊防御低下(20)", "ct": 1300, "ctText": "1300(990)", "holder": "竹中半兵衛", "note": "混乱の持続時間が他の混乱より長く非常に強力", "tags": ["strategist", "genius", "stealth", "defense"]},
+      {"name": "釣り野伏", "stat": "武勇", "effect": "敵部隊兵数減少(180) / 敵部隊混乱", "ct": 1500, "ctText": "1500", "holder": "島津家久", "note": "クールタイムは最長", "tags": ["combat", "vanguard", "strategist", "reversal", "stealth"]},
+      {"name": "八咫烏", "stat": "武勇", "effect": "敵部隊兵数減少(80) / 敵部隊体力低下(25)", "ct": 1200, "ctText": "1200", "holder": "鈴木重秀", "note": "「撹乱」に「急襲」がついたようなもので強力", "tags": ["tech", "precision", "speed", "vanguard"]},
+      {"name": "地黄八幡", "stat": "武勇", "effect": "敵部隊兵数減少(100) / 自部隊体力回復(20)", "ct": 1175, "ctText": "1175", "holder": "北条綱成", "note": "「同討」＋「底力」の効果", "tags": ["reversal", "commander", "vanguard"]},
+      {"name": "かかれ柴田", "stat": "武勇", "effect": "敵部隊兵力減少(150) / 自部隊攻撃増加(30)", "ct": 1025, "ctText": "1025", "holder": "柴田勝家", "note": "蜻蛉切より威力が劣る分クールタイムは短い", "tags": ["combat", "vanguard", "courage", "power"]},
+      {"name": "公方之太刀", "stat": "武勇", "effect": "敵部隊兵数減少(150) / 敵部隊防御低下(12)", "ct": 1200, "ctText": "1200", "holder": "足利義輝", "note": "効果とクールタイムは「雷切丸」に及ばない", "tags": ["combat", "vanguard", "noble", "power", "defense"]},
+      {"name": "智の一矢", "stat": "知略", "effect": "自部隊防御増加(25) / 自部隊体力回復(50)", "ct": 1250, "ctText": "1250", "holder": "小早川隆景", "note": "隆景の知略で汎用戦法の底力より発動が早い事も", "tags": ["strategist", "admin", "defense", "balanced"]},
+      {"name": "剛の一矢", "stat": "武勇", "effect": "自部隊攻撃増加(25) / 自部隊体力回復(50)", "ct": 1250, "ctText": "1250", "holder": "吉川元春", "note": "「風林火山」より攻撃増加は控えめだが効果そのものは強力", "tags": ["combat", "vanguard", "stamina", "power"]},
+      {"name": "海道一", "stat": "知略", "effect": "自部隊防御増加(20) / 自部隊兵力回復(80)", "ct": 1300, "ctText": "1300", "holder": "今川義元", "note": "「鬼若子」「相模の獅子」と似た効果", "tags": ["strategist", "genius", "noble", "creative", "defense"]},
+      {"name": "美濃の蝮", "stat": "知略", "effect": "敵部隊体力低下(30) / 敵部隊混乱", "ct": 1350, "ctText": "1350", "holder": "斎藤道三", "note": "撹乱＋混乱の効果を併せ持ち、非常に強力", "tags": ["strategist", "genius", "merchant", "eccentric", "stealth"]},
+      {"name": "啄木鳥", "stat": "知略", "effect": "敵部隊兵力減少(80) / 敵部隊混乱", "ct": 1400, "ctText": "1400", "holder": "山本勘助", "note": "勘助は知略が高い為混乱とほぼ同じ間隔で使える", "tags": ["strategist", "genius", "stealth", "vanguard", "power"]},
+      {"name": "平蜘蛛", "stat": "知略", "effect": "敵部隊兵数減少(80) / 敵部隊体力低下(20)", "ct": 1325, "ctText": "1325", "holder": "松永久秀", "note": "「八咫烏」とほぼ同じ効果(体力低下が少し少ない)", "tags": ["eccentric", "creative", "innovator", "strategist"]},
+      {"name": "羽州の虎将", "stat": "武勇", "effect": "自部隊攻撃増加(30) / 敵部隊防御低下(10)", "ct": 1125, "ctText": "1125", "holder": "最上義光", "note": "激励＋罵声だが防御低下が微量でクールタイムも長め", "tags": ["power", "negotiation", "commander", "vanguard"]},
+      {"name": "表裏比興", "stat": "知略", "effect": "敵部隊混乱 / 敵部隊防御低下(35)", "ct": 990, "ctText": "990", "holder": "真田昌幸", "note": "クールタイムが混乱より短い", "tags": ["strategist", "reversal", "genius", "negotiation"]},
+      {"name": "水の如し", "stat": "知略", "effect": "自部隊体力回復(25) / 敵部隊混乱", "ct": 1150, "ctText": "1150", "holder": "黒田官兵衛", "note": "底力＋混乱の効果", "tags": ["strategist", "architect", "genius", "tech"]},
+      {"name": "不立文字", "stat": "知略", "effect": "敵部隊機動低下(99) / 敵部隊攻撃低下(30)", "ct": 950, "ctText": "950", "holder": "太原雪斎", "note": "敵の攻撃を下げ一定時間ほぼ移動できなくする", "tags": ["strategist", "genius", "buddhism", "vanguard", "power"]},
+      {"name": "上州の黄斑", "stat": "知略", "effect": "敵部隊兵力減少(100) / 自部隊兵力回復(100)", "ct": 1400, "ctText": "1400", "holder": "長野業正", "note": "兵力回復効果が便利", "tags": ["strategist", "genius", "defense", "justice", "vanguard"]},
+      {"name": "蜻蛉切", "stat": "武勇", "effect": "敵部隊兵力減少(180) / 自部隊攻撃増加(35)", "ct": 1150, "ctText": "1150", "holder": "本多忠勝", "note": "ダメージも攻撃増加量も非常に高い", "tags": ["power", "vanguard", "combat", "stamina"]},
+      {"name": "井伊の赤鬼", "stat": "武勇", "effect": "敵部隊兵力減少(120) / 敵部隊機動低下(99)", "ct": 900, "ctText": "900", "holder": "井伊直政", "note": "敵兵力を減らし、機動力を大幅に減らす", "tags": ["agility", "speed", "vanguard", "combat"]},
+      {"name": "武田之赤備", "stat": "武勇", "effect": "敵部隊体力減少(30) / 自部隊体力回復(45)", "ct": 1350, "ctText": "1350", "holder": "山県昌景", "note": "イメージと裏腹に体力関連の効果", "tags": ["combat", "vanguard", "stamina"]},
+      {"name": "豊後の戦神", "stat": "武勇", "effect": "敵部隊兵力減少(80) / 自部隊防御増加(40)", "ct": 1000, "ctText": "1000", "holder": "高橋紹運", "note": "防御の増加量が非常に高く1対1の交戦では便利", "tags": ["defense", "commander", "reversal", "justice"]},
+      {"name": "不撓不屈", "stat": "武勇", "effect": "自部隊兵力回復(80) / 自部隊防御増加(30)", "ct": 950, "ctText": "950", "holder": "山中鹿之介", "note": "兵力が回復し防御が増加するため粘り強く戦える", "tags": ["combat", "vanguard", "reversal", "courage", "justice"]},
+      {"name": "義の采配", "stat": "知略", "effect": "兵力減少(100) / 防御低下(20)", "ct": 1150, "ctText": "1150", "holder": "石田三成", "note": "効果は「独眼竜」に及ばず、元の混乱効果は欲しかった", "tags": ["admin", "architect", "justice", "commander"]},
+      {"name": "計数の才", "stat": "知略", "effect": "兵力減少(80) / 混乱付与", "ct": 1400, "ctText": "1400", "holder": "大谷吉継", "note": "「啄木鳥」と同じ効果だが混乱なので強い", "tags": ["strategist", "genius", "justice", "reversal", "stealth"]},
+      {"name": "百折不撓", "stat": "武勇", "effect": "兵力減少(120) / 兵力回復(100)", "ct": 1400, "ctText": "1400", "holder": "長宗我部盛親", "note": "「上州の黄斑」より威力値は高い", "tags": ["combat", "vanguard", "reversal", "courage", "power"]},
+      {"name": "日本号", "stat": "武勇", "effect": "兵力減少(150) / 攻撃上昇(30)", "ct": 1250, "ctText": "1250", "holder": "福島正則", "note": "Ver1.1.0で福島正則に追加された", "tags": ["combat", "vanguard", "power"]},
+      {"name": "黒田武士", "stat": "知略", "effect": "防御上昇(25) / 体力回復(50)", "ct": 1250, "ctText": "1250", "holder": "黒田長政", "note": "「智の一矢」と同じ効果", "tags": ["strategist", "genius", "balanced", "defense", "stamina"]},
+      {"name": "無双槍", "stat": "武勇", "effect": "兵力減少(150) / 攻撃上昇(35)", "ct": 1150, "ctText": "1150", "holder": "前田利家", "note": "「蜻蛉切」より威力が劣るが、それでもかなり強力", "tags": ["vanguard", "power", "commander", "combat"]},
+      {"name": "勇士の志", "stat": "武勇", "effect": "攻撃上昇(30) / 防御低下(10)", "ct": 1125, "ctText": "1125", "holder": "毛利勝永", "note": "「羽州の虎将」と同じ効果", "tags": ["vanguard", "reversal", "courage", "combat"]},
+      {"name": "決死の心得", "stat": "知略", "effect": "兵力減少(80) / 体力低下(20)", "ct": 1325, "ctText": "1325", "holder": "藤堂高虎", "note": "「平蜘蛛」と同じ効果で、高虎も知略が高いので便利", "tags": ["architect", "admin", "strategist", "tech"]},
+      {"name": "随変流", "stat": "武勇", "effect": "兵力減少(80) / 防御上昇(30)", "ct": 1000, "ctText": "1000", "holder": "立花宗茂", "note": "防御上昇が「豊後の戦神」に及ばない", "tags": ["balanced", "vanguard", "justice", "power"]},
+      {"name": "天の時", "stat": "知略", "effect": "混乱付与 / 防御低下(30)", "ct": 990, "ctText": "990", "holder": "直江兼続", "note": "「表裏比興」より防御低下が若干低い", "tags": ["strategist", "justice", "admin", "commander"]},
     ];
 
-    // ==================== 2. 固有特性（全74種：コラボ・DLC・異時代9種除外済） ====================
+    // ==================== 2. 固有特性（全68種：戦国武将のみ・DLC/周年/コラボ除外） ====================
     const PK_UNIQUE_TRAITS = [
-      { name: '魔王', effect: '威信上昇・攻撃強化・革新政策加速', holder: '織田信長', rank: '大名', note: '既存秩序を刷新し新技術で天下を席巻する覇王の器', tags: ['innovator', 'commander', 'tech', 'genius'] },
-      { name: '人たらし', effect: '外交・登用・懐柔の成功率が大幅上昇', holder: '豊臣秀吉', rank: '大名', note: '圧倒的なコミュニケーション力と魅力で味方を増やす', tags: ['negotiation', 'commander', 'merchant'] },
-      { name: '鳴くまで待とう', effect: '長期戦での防御・内政効率が段階上昇', holder: '徳川家康', rank: '大名', note: '焦らず好機を待ち続ける究極の忍耐力と継続性', tags: ['admin', 'stamina', 'defense'] },
-      { name: '人は城', effect: '領内配下の忠誠と部隊攻防が常時上昇', holder: '武田信玄', rank: '大名', note: '人材こそ最強の要塞と捉える卓越した組織マネジメント', tags: ['commander', 'admin', 'balanced'] },
-      { name: '毘沙門天', effect: '合戦時、自部隊および周辺味方の攻撃大幅上昇', holder: '上杉謙信', rank: '大名', note: '義を貫き戦場で圧倒的個人武勇を示す軍神の加護', tags: ['vanguard', 'power', 'justice', 'combat'] },
-      { name: '禄寿応穏', effect: '領国の石高・商業と民忠が安定上昇', holder: '北条氏康', rank: '大名', note: '民と仲間を大切にし堅実な基盤を築く名君の資質', tags: ['admin', 'defense', 'balanced'] },
-      { name: '謀神', effect: '調略・離間・計略の成功率が飛躍的に上昇', holder: '毛利元就', rank: '大名', note: '戦わずして勝つ情報戦と緻密な布石の到達点', tags: ['strategist', 'negotiation', 'genius'] },
-      { name: '昇り竜', effect: '騎馬鉄砲の威力上昇・機動強化', holder: '伊達政宗', rank: '大名', note: '機動力と最新装備を掛け合わせて戦場を駆ける', tags: ['speed', 'innovator', 'commander', 'tech'] },
-      { name: '表裏比興の者', effect: '格上勢力との交戦・調略時に全能力上昇', holder: '真田昌幸', rank: '大名', note: '不利な盤面ほど冴え渡る戦国屈指の逆転思考', tags: ['reversal', 'strategist', 'genius'] },
-      { name: '日本一', effect: '大名・軍団長部隊と交戦中、攻撃・防御+15', holder: '真田幸村', rank: '城主以上', note: '最強の格上（宿敵）を前にしてこそ真価を発揮する闘志', tags: ['reversal', 'vanguard', 'courage', 'combat'] },
-      { name: '赤備え', effect: '戦場で最初に接敵した敵部隊の体力を半減', holder: '飯富虎昌、山県昌景、井伊直政、真田幸村', rank: '城主以上', note: '先手必勝の電撃突撃で敵の戦意を一瞬で奪う', tags: ['speed', 'agility', 'vanguard', 'combat'] },
-      { name: '無傷之誇', effect: '交戦中の自部隊の攻防大幅上昇・負傷無効', holder: '本多忠勝', rank: '城主以上', note: '幾多の修羅場を無傷で駆け抜ける規格外のフィジカル', tags: ['power', 'stamina', 'vanguard', 'combat'] },
-      { name: '鬼島津', effect: '自部隊の兵力が少ないほど攻撃・防御が激増', holder: '島津義弘', rank: '城主以上', note: '1対多数の絶体絶命から覆す鬼神のクラッチ性能', tags: ['reversal', 'vanguard', 'power', 'courage'] },
-      { name: '西国無双', effect: '野戦・合戦時の部隊攻撃・防御・機動が大幅上昇', holder: '立花宗茂', rank: '城主以上', note: '攻守走のすべてを高次元で備えた無双の武人', tags: ['balanced', 'vanguard', 'power', 'justice'] },
-      { name: '雷の化身', effect: '合戦で味方部隊の混乱を即座に解消', holder: '立花道雪', rank: '城主以上', note: '危機的状況でも一瞬で部隊を立て直す鉄壁の指揮力', tags: ['commander', 'defense', 'reversal'] },
-      { name: '雄略', effect: '自身が城主の城が落城時、攻城中の敵全部隊に大損害', holder: '高橋紹運', rank: '城主以上', note: '最後まで決して折れぬ覚悟で敵に甚大な痛手を負わせる', tags: ['courage', 'defense', 'reversal'] },
-      { name: '鳳凰', effect: '周辺味方部隊の攻防包囲+5（自身のみ虚弱）', holder: '竹中半兵衛', rank: '城主以上', note: '卓越した戦術眼で周囲全体の戦闘力を底上げする名参謀', tags: ['strategist', 'genius', 'commander'] },
-      { name: '方円の器', effect: '敵城を包囲した時の耐久ダメージ+50%', holder: '黒田官兵衛', rank: '城主以上', note: '構造的弱点を突き合理的に攻略を完遂する設計思考', tags: ['strategist', 'architect', 'tech'] },
-      { name: '天下の智', effect: '敵要所・重要設備の初回制圧時に全敵部隊体力-50%', holder: '小早川隆景', rank: '城主以上', note: '重要ポイントを的確に押さえて戦局全体を決定づける', tags: ['strategist', 'genius', 'admin'] },
-      { name: '連歌百韻', effect: '施設建設・政策期間短縮＆高度な具申が可能', holder: '明智光秀', rank: '城主以上', note: '高い教養と緻密な実務力でトップクラスの成果を出す', tags: ['genius', 'admin', 'creative'] },
-      { name: '深謀', effect: '調略成功率+20%・先読みによる計略強化', holder: '片倉小十郎', rank: '城主以上', note: '主君の右腕として一歩先を読み切る冷静な参謀力', tags: ['strategist', 'admin', 'balanced'] },
-      { name: '築城名手', effect: '城の耐久・施設構築効率と防衛力が大幅上昇', holder: '加藤清正、藤堂高虎', rank: '城主以上', note: 'ツールや仕組みをゼロから設計・構築する職人技', tags: ['architect', 'tech', 'admin', 'defense'] },
-      { name: '七難八苦', effect: 'ピンチ（体力低下）時に戦法ゲージ上昇速度2倍', holder: '山中鹿之介', rank: '城主以上', note: '逆境やプレッシャーを力に変えて爆発する不屈の魂', tags: ['reversal', 'courage', 'stamina'] },
-      { name: '老當益壮', effect: '移動中に自部隊の体力が徐々に回復する', holder: '朝倉宗滴', rank: '城主以上', note: '無理な消耗を避け、経験と持続力で勝負を制する達人', tags: ['stamina', 'balanced', 'defense'] },
-      { name: '一番槍', effect: '戦場で一番槍をとると自部隊の攻撃+15', holder: '伊達成実、小島弥太郎、磯野員昌、尼子国久、水野勝成', rank: '城主以上', note: '誰よりも早く前線へ飛び込む先陣の行動力', tags: ['vanguard', 'speed', 'courage'] },
-      { name: '武門棟梁', effect: '周囲で交戦中の敵部隊の全能力-20%（萎縮）', holder: '足利義輝、足利義昭', rank: '大名', note: '圧倒的な格と威厳で相手の動きを封じ込める名門の威光', tags: ['noble', 'commander', 'combat'] },
-      { name: '笹の才蔵', effect: '部隊撃破時、高確率(30%)で敵部隊長に負傷付与', holder: '可児才蔵', rank: '城主以上', note: '一撃の精度と決定力で確実に獲物を仕留める猛将', tags: ['combat', 'precision', 'vanguard'] },
-      { name: '真の副将', effect: '周囲に大名部隊がいると自部隊の攻撃+20', holder: '武田信繁', rank: '城主以上', note: 'リーダーを最高水準で支えつつ自らも前線で輝くNo.2', tags: ['commander', 'balanced', 'justice'] },
-      { name: '逃げ弾正', effect: '撤退開始時、接敵中の敵部隊に混乱付与', holder: '高坂昌信', rank: '城主以上', note: '引き際の見極めと切り替えの早さで常に損害を最小化する', tags: ['agility', 'strategist', 'admin'] },
-      { name: '退き上手', effect: '撤退開始時、接敵中の敵部隊の機動-99', holder: '佐久間信盛', rank: '城主以上', note: '無理な勝負を避けて確実に立て直す冷静な危機管理', tags: ['defense', 'admin', 'agility'] },
-      { name: '夜叉美濃', effect: '騎馬・鉄砲による特殊ダメージを無効化', holder: '原虎胤', rank: '城主以上', note: 'あらゆる攻撃を受け切る圧倒的な現場対応力とタフネス', tags: ['defense', 'stamina', 'combat'] },
-      { name: '清良記', effect: '同一城に属する全郡で農村の石高+50', holder: '土居清良', rank: '城主以上', note: '現場の実証データと知識体系を活かした着実な内政改善', tags: ['admin', 'architect', 'stamina'] },
-      { name: '稲光', effect: '所属城が交戦中、城の攻撃・防御・対包囲+20', holder: '本多小松', rank: '側近以外', note: '本拠を守る強い責任感と毅然とした防衛指揮', tags: ['defense', 'courage', 'justice'] },
-      { name: '姫武者', effect: '所属城が交戦中、敵部隊が包囲中でも反撃可能', holder: '成田甲斐', rank: '側近以外', note: '窮地に陥っても怯まず反撃を叩き込む負けん気', tags: ['reversal', 'defense', 'courage'] },
-      { name: '傾奇者', effect: '部隊攻撃上昇・独自行動時に戦法発動加速', holder: '前田慶次', rank: '側近以外', note: '枠に収まらない強烈な個性と芸術・勝負への感性', tags: ['creative', 'eccentric', 'vanguard'] },
-      { name: '鬼柴田', effect: '敵部隊への突撃ダメージ大幅上昇', holder: '柴田勝家', rank: '城主以上', note: '迷いなき全力突破で壁をぶち抜く重戦車型リーダー', tags: ['power', 'vanguard', 'commander'] },
-      { name: '不死身', effect: '体力低下時の能力低下を大幅に緩和', holder: '馬場信春', rank: '城主以上', note: '疲労や長期戦でもパフォーマンスが落ちない鉄人メンタル', tags: ['stamina', 'defense', 'balanced'] },
-      { name: '猪武者', effect: '攻撃力が大幅上昇する代わりに防御が低下', holder: '福島正則', rank: '側近以外', note: '守りを捨てて攻撃力に振り切った爆発的アタッカー気質', tags: ['vanguard', 'power', 'courage'] },
-      { name: '槍の又左', effect: '近接交戦時の攻撃力と兵力維持が強化', holder: '前田利家', rank: '城主以上', note: '実戦の武勇と組織を支える堅実さを両立した重鎮', tags: ['vanguard', 'commander', 'balanced'] },
-      { name: '奉行の才', effect: '内政・兵站・労力運用効率が大幅上昇', holder: '石田三成', rank: '城主以上', note: '数値管理と仕組み作りで巨大なプロジェクトを回す才能', tags: ['admin', 'architect', 'tech'] },
-      { name: '義愛', effect: '味方部隊との連携時に攻防と士気が大幅上昇', holder: '直江兼続', rank: '城主以上', note: '理念と誠実さで仲間からの絶大な信頼を集める', tags: ['justice', 'commander', 'admin'] },
-      { name: '智将の鑑', effect: '合戦時の部隊統制と計略耐性が大幅強化', holder: '大谷吉継', rank: '城主以上', note: '大局を見通す冷静な知性と揺るがぬ信義を兼備', tags: ['strategist', 'justice', 'defense'] },
-      { name: '懐刀', effect: '主君・味方の内政と交渉成功率を大きく底上げ', holder: '豊臣秀長', rank: '城主以上', note: 'トップの暴走を抑え組織を円滑に動かす最高の調整役', tags: ['admin', 'negotiation', 'balanced'] },
-      { name: '影の軍師', effect: '調略・情報工作と人材評価の精度が上昇', holder: '本多正信', rank: '側近以外', note: '表に出ずとも盤面全体を制御する黒幕的インテリジェンス', tags: ['strategist', 'stealth', 'negotiation'] },
-      { name: '鬼半蔵', effect: '奇襲・挟撃時のダメージと機動力上昇', holder: '服部半蔵', rank: '側近以外', note: '隠密行動と的確なタイミング把握で敵の急所を突く', tags: ['stealth', 'agility', 'speed'] },
-      { name: '風魔の頭領', effect: '敵の進軍妨害と混乱付与確率が上昇', holder: '風魔小太郎', rank: '城主以上', note: '予測不能な変則ムーブで相手を翻弄する撹乱の達人', tags: ['stealth', 'eccentric', 'speed'] },
-      { name: '伊賀の忍', effect: '敵領内での行動速度と情報収集効率が上昇', holder: '百地三太夫', rank: '側近以外', note: '地道な情報収集と裏工作で勝利の前提を整える', tags: ['stealth', 'strategist', 'agility'] },
-      { name: '雑賀衆頭領', effect: '鉄砲攻撃力と遠距離射撃精度が大幅上昇', holder: '鈴木重秀', rank: '大名', note: '高度な専門技術と独立心で強豪を渡り歩くプロフェッショナル', tags: ['tech', 'precision', 'vanguard'] },
-      { name: '海賊大名', effect: '水上戦・輸送・機動展開の能力が大幅上昇', holder: '九鬼嘉隆', rank: '大名', note: '水練や新機軸の装備（鉄甲船）で戦場ルールを書き換える', tags: ['sea', 'tech', 'innovator'] },
-      { name: '能島水軍', effect: '海上・沿岸での機動と奇襲攻撃が大幅強化', holder: '村上武吉', rank: '城主以上', note: '潮流を読む直感力と機動力で自在に戦場を駆ける', tags: ['sea', 'speed', 'negotiation'] },
-      { name: '出来人', effect: '自勢力内での徴兵速度と士気回復が上昇', holder: '長宗我部元親', rank: '大名', note: '地道な積み上げから一気に大成する大器晩成型リーダー', tags: ['commander', 'stamina', 'balanced'] },
-      { name: '肥前の熊', effect: '敵部隊を威圧し近接攻撃力が大幅上昇', holder: '龍造寺隆信', rank: '大名', note: '圧倒的な圧力と体格・パワーで正面から押し潰す', tags: ['power', 'vanguard', 'commander'] },
-      { name: '葉隠の祖', effect: '危機的状況でも部隊の士気が全く低下しない', holder: '鍋島直茂', rank: '城主以上', note: '実務能力と腹の据わった覚悟を兼ね備えた名実力者', tags: ['admin', 'courage', 'balanced'] },
-      { name: '雷神の娘', effect: '自領防衛時の攻撃力と反撃威力が上昇', holder: '立花誾千代', rank: '城主以上', note: '妥協を許さぬプライドと凛とした決断力', tags: ['courage', 'defense', 'justice'] },
-      { name: '切支丹大名', effect: '南蛮交易・最新技術の導入速度が大幅上昇', holder: '大友宗麟', rank: '大名', note: '海外文化や最先端トレンドを貪欲に取り入れる革新性', tags: ['innovator', 'christian', 'tech'] },
-      { name: '羽州の狐', effect: '外交・調略と防衛戦の双方が強化', holder: '最上義光', rank: '大名', note: 'したたかな計算と強かな交渉術で難局を生き抜く', tags: ['negotiation', 'strategist', 'defense'] },
-      { name: '鬼義重', effect: '交戦開始時の攻撃力ブーストと突破力強化', holder: '佐竹義重', rank: '大名', note: '恐れを知らぬ剛胆な突破力で戦線を切り開く', tags: ['power', 'vanguard', 'courage'] },
-      { name: '地黄八幡', effect: '劣勢の合戦でも部隊攻防が大きく上昇', holder: '北条綱成', rank: '城主以上', note: '「勝った！」の気迫で味方の士気を劇的に高めるエース', tags: ['reversal', 'commander', 'vanguard'] },
-      { name: '乱世の梟雄', effect: '下剋上的な奇襲と内政商業効率が上昇', holder: '斎藤道三', rank: '大名', note: '常識を度外視した現実主義と商才で成り上がる', tags: ['merchant', 'innovator', 'strategist'] },
-      { name: '乱世の松永', effect: '計略威力上昇＆文化・茶器収集能力強化', holder: '松永久秀', rank: '大名', note: '緻密な計算と芸術的教養、大胆な決断力を併せ持つ', tags: ['creative', 'eccentric', 'strategist'] },
-      { name: '公家趣味', effect: '朝廷工作・威信上昇・文化系交渉にボーナス', holder: '今川義元', rank: '大名', note: '洗練された美的感覚と高い教養・品格を備える', tags: ['noble', 'creative', 'negotiation'] },
-      { name: '副王', effect: '広域支配と外交影響力が大きく上昇', holder: '三好長慶', rank: '大名', note: '実力と知性で事実上のトップを担う実務派統率者', tags: ['commander', 'admin', 'noble'] },
-      { name: '猛将の鑑', effect: '先鋒配置時に部隊攻撃力と突破力が大幅上昇', holder: '柿崎景家', rank: '城主以上', note: '理屈抜きに最前線で敵を蹴散らす純粋な突撃力', tags: ['vanguard', 'power', 'combat'] },
-      { name: '剛勇無双', effect: '体力低下による能力減少を大幅に軽減（75%→90%）', holder: '吉川元春', rank: '城主以上', note: 'どれほど消耗しても鋭さを失わぬ戦国の猛将', tags: ['stamina', 'vanguard', 'combat'] },
-      { name: '釣り野伏の極意', effect: '挟撃・伏兵時のダメージが飛躍的に上昇', holder: '島津家久', rank: '城主以上', note: '相手の思考を誘導して必殺の罠にハメる戦術眼', tags: ['strategist', 'reversal', 'combat'] },
-      { name: '薩摩の雄', effect: '一族・味方部隊の連携効果と統制力を最大化', holder: '島津義久', rank: '大名', note: '個性豊かな実力者たちを束ね切る器の大きな大将', tags: ['commander', 'balanced', 'admin'] },
-      { name: '一向宗門主', effect: '信仰を共有する味方の結束と防衛力を強化', holder: '本願寺顕如', rank: '大名', note: '揺るがぬ信念と大衆動員力で強大な結束を生む', tags: ['ikko', 'buddhism', 'commander'] },
-      { name: '剣聖', effect: '一騎討ち・近接戦闘の技巧と回避力が大幅上昇', holder: '上泉信綱、塚原卜伝', rank: '全身分', note: '長年の武道鍛錬で到達した研ぎ澄まされた技術の極み', tags: ['combat', 'precision', 'agility'] },
-      { name: '二天一流', effect: '単騎突破・少数精鋭での戦闘効率が極大化', holder: '宮本武蔵', rank: '全身分', note: '独自の理論と二刀の工夫で強敵を制する孤高の求道者', tags: ['combat', 'strategist', 'eccentric'] },
-      { name: '軍配者', effect: '部隊の陣形補正と計略回避率が上昇', holder: '宇佐美定満', rank: '城主以上', note: '兵法とデータに基づき勝率を極限まで高める軍略家', tags: ['strategist', 'genius', 'defense'] },
-      { name: '堺の豪商', effect: '商業収益・交渉・資源調達効率が大幅上昇', holder: '今井宗久、千利休', rank: '全身分', note: '損得勘定と人脈、審美眼で時代を裏から動かす商才', tags: ['merchant', 'creative', 'negotiation'] },
-      { name: '内助の功', effect: '所属勢力の金銭運用と人材サポート効率上昇', holder: '山内千代、濃姫', rank: '側近以外', note: '要所を見抜く目利きと献身的な支えで勝利を呼ぶ', tags: ['admin', 'negotiation', 'balanced'] },
-      { name: '南蛮の知識', effect: '最新技術・鉄砲・外交の効率が上昇', holder: '高山右近、小西行長', rank: '全身分', note: '語学力やグローバルな視野で最先端を取り入れる', tags: ['christian', 'innovator', 'tech', 'merchant'] },
-      { name: '軍師の慧眼', effect: '敵の戦法発動を予測し被害を大幅軽減', holder: '太原雪斎、安国寺恵瓊', rank: '全身分', note: '学識と大局観で勢力の進路を導く知のブレイン', tags: ['buddhism', 'strategist', 'negotiation'] }
+      {"name": "魔王", "effect": "自部隊が郡を制圧するごとにその出陣中、能力上昇", "holder": "織田信長", "rank": "大名時発動", "note": "群制圧毎に攻防包囲＋1", "tags": ["innovator", "commander", "tech", "genius"]},
+      {"name": "覇王", "effect": "自部隊が敵勢力の郡を攻めるときの制圧速度上昇", "holder": "織田信長", "rank": "大名時発動", "note": "郡を即時制圧", "tags": ["innovator", "commander", "tech", "vanguard", "power"]},
+      {"name": "人たらし", "effect": "配下武将の忠誠上昇、最高位の能力上昇", "holder": "豊臣秀吉", "rank": "城主以上発動", "note": "配下武将の一番高い能力値が2増加、忠誠が2増加", "tags": ["negotiation", "commander", "merchant"]},
+      {"name": "立身出世", "effect": "自身の勲功の獲得増加", "holder": "豊臣秀吉", "rank": "大名以外発動", "note": "獲得勲功が100%増加", "tags": ["negotiation", "commander", "admin", "architect"]},
+      {"name": "三河武士", "effect": "部隊長のとき、相性◎の配下武将数だけ防御上昇", "holder": "徳川家康", "rank": "城主以上発動", "note": "所持武将が城主の城の相性◎の代官や領主数×5", "tags": ["defense", "stamina", "admin"]},
+      {"name": "古狸", "effect": "大名のとき、他勢力が従属しやすくなる", "holder": "徳川家康", "rank": "大名時発動", "note": "交渉の従属で威信差による必要な兵力差を1段階緩和", "tags": ["defense", "stamina", "negotiation"]},
+      {"name": "人は城", "effect": "自部隊と周囲の味方部隊の防御が大幅に増加", "holder": "武田信玄", "rank": "大名時発動", "note": "自部隊含む隣の郡までの味方部隊の防御＋8", "tags": ["commander", "admin", "balanced"]},
+      {"name": "甲斐の虎", "effect": "臨戦状態になるまでの時間が短縮", "holder": "武田信玄", "rank": "大名時発動", "note": "自勢力全体の準備時間－30%", "tags": ["commander", "strategist"]},
+      {"name": "義の将", "effect": "味方勢力が攻撃されると、即時臨戦状態に移行", "holder": "上杉謙信", "rank": "大名時発動", "note": "自勢力は攻撃されても臨戦状態にならない", "tags": ["justice", "buddhism", "combat", "vanguard", "power"]},
+      {"name": "越後の龍", "effect": "自部隊が交戦中、共に戦う部隊の能力上昇", "holder": "上杉謙信", "rank": "大名時発動", "note": "大名部隊が交戦中、自部隊含む味方全部隊の攻防＋7", "tags": ["justice", "buddhism", "combat", "commander"]},
+      {"name": "謀神", "effect": "合戦で初めて味方要所が制圧されると全敵部隊混乱", "holder": "毛利元就", "rank": "大名時発動", "note": "制圧した要所が奪還された場合に発動", "tags": ["strategist", "negotiation", "genius"]},
+      {"name": "三矢家訓", "effect": "一門武将の能力経験値が増加", "holder": "毛利元就", "rank": "大名時発動", "note": "＋100%", "tags": ["strategist", "admin", "architect"]},
+      {"name": "禄寿応穏", "effect": "郡の制圧時に集落の掌握・建設状態を維持", "holder": "北条氏康", "rank": "大名時発動", "note": "自部隊のみ", "tags": ["admin", "defense", "balanced"]},
+      {"name": "公家趣味", "effect": "外交姿勢が良くない勢力とも友好的に親善が可能", "holder": "今川義元", "rank": "全身分で発動", "note": "相手勢力の外交姿勢を無視して友好扱いで親善する", "tags": ["noble", "creative", "negotiation"]},
+      {"name": "四州の雄", "effect": "自部隊が四国地方にいると能力増加", "holder": "長宗我部元親", "rank": "大名時発動", "note": "淡路、阿波、讃岐、伊予、土佐にいると攻防包囲＋5", "tags": ["sea", "vanguard", "commander"]},
+      {"name": "伊達の粋", "effect": "自勢力より威信の高い勢力を攻めると能力増加", "holder": "伊達政宗", "rank": "大名時発動", "note": "攻防包囲＋12", "tags": ["creative", "eccentric", "commander", "noble"]},
+      {"name": "老獪", "effect": "外交関係破棄での外交姿勢悪化・忠誠減少を無効化", "holder": "真田昌幸", "rank": "大名時発動", "note": "信用が0になる以外の破棄時の悪影響が一切なくなる", "tags": ["eccentric", "stealth", "reversal", "defense", "negotiation"]},
+      {"name": "鬼美濃", "effect": "自部隊への戦法被害と混乱を無効化", "holder": "馬場信春", "rank": "城主以上発動", "note": "戦法の兵力減少と混乱が対象", "tags": ["defense", "stamina", "commander", "balanced"]},
+      {"name": "連歌百韻", "effect": "城下施設、政策、具申等の期間短縮、全具申が可能", "holder": "明智光秀", "rank": "全身分で発動", "note": "日数が50%短縮、人脈・巧言・策謀・能吏の効果", "tags": ["genius", "admin", "creative"]},
+      {"name": "瓶割り", "effect": "敵部隊を撃破すると攻撃増加", "holder": "柴田勝家", "rank": "城主以上発動", "note": "攻撃＋20", "tags": ["power", "courage", "vanguard", "stamina"]},
+      {"name": "無傷之誇", "effect": "敵部隊を撃破すると一定時間無敵", "holder": "本多忠勝", "rank": "城主以上発動", "note": "攻城戦の設備など、被害を防げないものもある", "tags": ["power", "stamina", "vanguard", "combat"]},
+      {"name": "伊忍道", "effect": "所属城にかかる調略を無効化", "holder": "服部半蔵", "rank": "側近以外発動", "note": "焼討、破壊、扇動を必ず阻止する", "tags": ["stealth", "agility", "strategist", "defense", "admin"]},
+      {"name": "鬼島津", "effect": "自部隊の兵力が少なくなると、攻撃上昇", "holder": "島津義弘", "rank": "城主以上発動", "note": "兵数1000以下だと攻撃が常時＋40", "tags": ["reversal", "vanguard", "power", "courage"]},
+      {"name": "鳳凰", "effect": "周辺部隊の能力を上昇させるが、病気になりやすい", "holder": "竹中半兵衛", "rank": "城主以上発動", "note": "自部隊除く隣の郡までの味方部隊の攻防包囲を＋5", "tags": ["strategist", "genius", "commander"]},
+      {"name": "方円の器", "effect": "敵城を包囲した時の耐久ダメージ増加", "holder": "黒田官兵衛", "rank": "城主以上発動", "note": "耐久ダメージ＋50%", "tags": ["strategist", "architect", "tech"]},
+      {"name": "日本一", "effect": "大名・軍団長部隊と交戦中能力増加", "holder": "真田幸村", "rank": "城主以上発動", "note": "攻撃・防御＋15", "tags": ["reversal", "vanguard", "courage", "combat"]},
+      {"name": "雷の化身", "effect": "合戦で味方部隊が混乱すると、すぐに解消する", "holder": "立花道雪", "rank": "城主以上発動", "note": "自部隊も対象", "tags": ["commander", "defense", "reversal"]},
+      {"name": "雄略絶倫", "effect": "自身が城主の城が落城すると、攻城していた敵部隊の兵数が減少", "holder": "高橋紹運", "rank": "城主以上発動", "note": "攻城していた全部隊に兵数の90%のダメージ", "tags": ["justice", "courage", "defense", "admin"]},
+      {"name": "稲光", "effect": "所属城が交戦中、所属城の城能力が大幅上昇", "holder": "本多小松", "rank": "側近以外発動", "note": "城の攻撃・防御・対包囲＋20", "tags": ["defense", "courage", "justice"]},
+      {"name": "姫武者", "effect": "所属城が交戦中、敵部隊が包囲中でも反撃可能", "holder": "成田甲斐", "rank": "側近以外発動", "note": "反撃ダメージは強攻時と同じ", "tags": ["reversal", "defense", "courage"]},
+      {"name": "一番槍", "effect": "戦場で一番槍をとると、自部隊の攻撃上昇", "holder": "伊達成実、小島弥太郎、磯野員昌、尼子国久、水野勝成", "rank": "城主以上", "note": "攻撃＋15", "tags": ["vanguard", "speed", "courage"]},
+      {"name": "武門棟梁", "effect": "自部隊の周囲で交戦中の敵部隊を萎縮させる", "holder": "足利義輝、足利義昭", "rank": "大名", "note": "範囲内の敵部隊の全能力－20%", "tags": ["noble", "commander", "combat"]},
+      {"name": "赤備え", "effect": "戦場で最初に接敵した敵部隊の体力を半減", "holder": "飯富虎昌、山県昌景、井伊直政、真田幸村", "rank": "城主以上", "note": "接敵時の体力を半減させる", "tags": ["speed", "agility", "vanguard", "combat"]},
+      {"name": "築城名手", "effect": "増築可能な城下施設をLV2で新規建築可能", "holder": "加藤清正、藤堂高虎", "rank": "全身分で発動", "note": "レベル1固定でない全城下施設が対象", "tags": ["architect", "tech", "admin", "defense"]},
+      {"name": "遠当て", "effect": "自部隊の鉄砲LVが3上昇", "holder": "鈴木重秀、下間頼廉、滝川一益、島津義久、稲富一夢、津田算長", "rank": "側近以外", "note": "砲術と重複する", "tags": ["precision", "tech", "strategist"]},
+      {"name": "騎馬大将", "effect": "自部隊の騎馬LVが3上昇", "holder": "武田勝頼、柿崎景家、戸沢盛安、北条綱成", "rank": "側近以外", "note": "馬術と重複する", "tags": ["courage", "combat", "tech", "speed"]},
+      {"name": "死守", "effect": "所属城が交戦中、兵力が少なくなると城能力上昇", "holder": "鳥居元忠、仁科盛信、清水宗治", "rank": "城主以上", "note": "城能力＋20", "tags": ["defense", "admin", "courage", "reversal", "commander"]},
+      {"name": "白頭刑部", "effect": "兵力が一定割合まで減ると交戦した敵部隊が混乱", "holder": "大谷吉継", "rank": "城主以上", "note": "自部隊の残兵力30%で発動", "tags": ["justice", "reversal", "stealth", "strategist", "courage"]},
+      {"name": "老當益壮", "effect": "戦場で自部隊が移動中でも体力回復可能", "holder": "朝倉宗滴", "rank": "城主以上", "note": "交戦していない時間が長くなると回復速度が速くなる", "tags": ["stamina", "balanced", "defense"]},
+      {"name": "西国無双", "effect": "敵部隊を撃破すると、自部隊の体力が一定時間最大", "holder": "立花宗茂", "rank": "城主以上", "note": "発動中体力ゲージが青くなり体力が減少しない", "tags": ["balanced", "vanguard", "power", "justice"]},
+      {"name": "捨て奸", "effect": "兵力が一定割合まで減ると体力最大、撤退しない", "holder": "島津豊久", "rank": "城主以上", "note": "自部隊の残兵力30%で発動", "tags": ["courage", "reversal", "stamina"]},
+      {"name": "鬼左近", "effect": "戦場で敵部隊を撃破すると味方全部隊の体力回復", "holder": "島左近", "rank": "城主以上", "note": "20%回復", "tags": ["vanguard", "power", "stamina", "commander"]},
+      {"name": "鯰尾兜", "effect": "戦場で一番槍をとると、全味方部隊の攻撃上昇", "holder": "蒲生氏郷", "rank": "城主以上", "note": "攻撃＋10", "tags": ["vanguard", "power", "courage", "commander"]},
+      {"name": "七難八苦", "effect": "兵力が一定割合まで減ると戦法ゲージ回復速度上昇", "holder": "山中鹿之介", "rank": "城主以上", "note": "自部隊の残兵力30%で発動", "tags": ["reversal", "courage", "stamina"]},
+      {"name": "猪武者", "effect": "戦場で積極的に部隊攻撃を行い、さらに攻撃上昇", "holder": "福島正則", "rank": "城主以上", "note": "最も距離が近い敵部隊を攻撃に向かう", "tags": ["vanguard", "power", "courage"]},
+      {"name": "鬼十河", "effect": "戦場で自部隊の体力回復速度が上昇", "holder": "十河一存", "rank": "城主以上", "note": "体力回復速度＋200%", "tags": ["stamina"]},
+      {"name": "笹の才蔵", "effect": "部隊撃破時、高確率で部隊長に負傷付与", "holder": "可児才蔵", "rank": "城主以上", "note": "30%", "tags": ["combat", "precision", "vanguard"]},
+      {"name": "真の副将", "effect": "周囲に大名部隊がいると自部隊の攻撃上昇", "holder": "武田信繁", "rank": "城主以上", "note": "攻撃＋20", "tags": ["commander", "balanced", "justice"]},
+      {"name": "逃げ弾正", "effect": "撤退開始時、接敵中の敵部隊に混乱付与", "holder": "高坂昌信", "rank": "城主以上", "note": "持続時間は戦法と同じ(攻撃15回)", "tags": ["agility", "strategist", "admin"]},
+      {"name": "退き上手", "effect": "撤退開始時、接敵中の敵部隊の機動を大幅減少", "holder": "佐久間信盛", "rank": "城主以上", "note": "機動－99", "tags": ["defense", "admin", "agility"]},
+      {"name": "天下の智", "effect": "敵要所、重要設備の初回制圧時に全敵部隊体力減少", "holder": "小早川隆景", "rank": "城主以上", "note": "体力－50%", "tags": ["strategist", "genius", "admin"]},
+      {"name": "夜叉美濃", "effect": "騎馬、鉄砲でのダメージを無効化", "holder": "原虎胤", "rank": "城主以上", "note": "－", "tags": ["defense", "stamina", "combat"]},
+      {"name": "清良記", "effect": "同一城に属する全ての郡で農村の石高上昇", "holder": "土居清良", "rank": "城主以上", "note": "農村1つあたり石高＋50", "tags": ["admin", "architect", "stamina"]},
+      {"name": "百戦錬磨", "effect": "戦場で自部隊の体力低下による能力減少を軽減", "holder": "吉川元春", "rank": "城主以上", "note": "黄体力で能力75%→90%に", "tags": ["combat", "stamina"]},
+      {"name": "副王の威", "effect": "城所持での威信増加量上昇", "holder": "三好長慶", "rank": "大名", "note": "1城あたりさらに＋5", "tags": ["noble", "commander", "defense", "admin"]},
+      {"name": "文人外交", "effect": "要請した援軍の攻撃上昇", "holder": "朝倉義景", "rank": "大名", "note": "攻撃＋10", "tags": ["noble", "creative", "vanguard", "power"]},
+      {"name": "小豆の袋", "effect": "挟撃と街道封鎖による自部隊と城の能力減少無効化", "holder": "お市", "rank": "城主以上", "note": "－", "tags": ["noble", "defense", "admin", "vanguard", "courage"]},
+      {"name": "天下之飾", "effect": "すべての外交での信用上昇量が増加", "holder": "真田信之", "rank": "大名", "note": "信用上昇量＋3", "tags": ["negotiation", "admin", "commander"]},
+      {"name": "傾奇者", "effect": "戦場で指示を受けない間、自部隊の能力上昇", "holder": "前田慶次", "rank": "城主以上", "note": "自主行動時に攻撃・防御＋15", "tags": ["creative", "eccentric", "vanguard"]},
+      {"name": "右文左武", "effect": "所属城の特性LVが全て1上昇", "holder": "細川幽斎", "rank": "城主以上", "note": "－", "tags": ["noble", "creative", "defense", "admin"]},
+      {"name": "昇り竜", "effect": "自部隊の騎馬LV・鉄砲LVが3上昇", "holder": "伊達政宗", "rank": "側近以外", "note": "竜騎兵と重複する", "tags": ["speed", "innovator", "commander", "tech"]},
+      {"name": "深謀", "effect": "調略の成功率大幅上昇", "holder": "片倉小十郎", "rank": "全身分", "note": "調略成功率＋20%", "tags": ["strategist", "admin", "balanced"]},
+      {"name": "天下奉行", "effect": "同一城に属する全ての郡で集落掌握速度が大幅上昇", "holder": "石田三成", "rank": "城主以上", "note": "掌握速度＋50%", "tags": ["admin", "architect", "justice", "defense"]},
+      {"name": "剣禅一致", "effect": "戦法を受けると、混乱無効、周辺部隊の防御減少", "holder": "柳生宗矩", "rank": "城主以上", "note": "防御－20", "tags": ["combat", "noble", "defense", "stealth", "strategist"]},
+      {"name": "鬼真壁", "effect": "自部隊より兵力の高い敵部隊と交戦時、攻撃上昇", "holder": "真壁氏幹", "rank": "城主以上", "note": "攻撃＋15", "tags": ["vanguard", "power"]},
+      {"name": "算盤勘定", "effect": "政策の維持費減少", "holder": "前田利家", "rank": "大名", "note": "－10%", "tags": ["merchant", "admin", "vanguard", "architect"]},
+      {"name": "怪力無双", "effect": "戦場で味方部隊が撤退を始めると自部隊の攻撃上昇", "holder": "真柄直隆", "rank": "城主以上", "note": "攻撃＋15", "tags": ["vanguard", "power", "courage", "reversal", "commander"]},
+      {"name": "人間無骨", "effect": "戦場で体力の低い部隊と交戦時、自部隊の攻撃上昇", "holder": "森長可", "rank": "城主以上", "note": "攻撃＋20", "tags": ["vanguard", "power", "stamina"]},
     ];
 
-    // ==================== 3. 汎用特性・個性（全30種：PK2＋合戦11＋内政11＋個性6） ====================
+    // ==================== 3. 汎用特性・個性（全30種） ====================
     const PK_GENERAL_TRAITS = [
-      { name: '暗躍', cat: 'PK追加', effect: '調略・計略の成功率上昇＆妨害耐性強化', rank: '大名以外', note: '裏からの情報収集や緻密な段取りで戦局を動かす', tags: ['stealth', 'strategist', 'negotiation'] },
-      { name: '破策', cat: 'PK追加', effect: '敵の計略・混乱への耐性と解除速度が大幅上昇', rank: '城主以上', note: '相手のハッタリや罠を見抜き冷静に無効化する', tags: ['strategist', 'defense', 'genius'] },
-      { name: '攻勢', cat: '合戦汎用', effect: '敵領内での自部隊攻撃力が上昇', rank: '城主以上', note: 'アウェイの環境でも積極的に攻め込む推進力', tags: ['vanguard', 'courage', 'power'] },
-      { name: '堅守', cat: '合戦汎用', effect: '自領内での自部隊防御力が上昇', rank: '城主以上', note: 'ホームや得意領域で圧倒的な安定感を誇る', tags: ['defense', 'admin', 'balanced'] },
-      { name: '奮戦', cat: '合戦汎用', effect: '兵力減少時に部隊の攻撃・防御が上昇', rank: '城主以上', note: '追い込まれるほど底力を発揮する逆境耐性', tags: ['reversal', 'courage', 'stamina'] },
-      { name: '駆逐', cat: '合戦汎用', effect: '有利な状況・追撃時のダメージが増加', rank: '城主以上', note: '好機を逃さず一気に畳み掛ける勝負勘', tags: ['speed', 'vanguard', 'combat'] },
-      { name: '鉄壁', cat: '合戦汎用', effect: '敵部隊からの通常ダメージを常時軽減', rank: '城主以上', note: '堅実な基礎体力と崩れないメンタルの象徴', tags: ['defense', 'stamina'] },
-      { name: '遠当て', cat: '合戦汎用', effect: '鉄砲・弓など遠距離攻撃の射程と威力が上昇', rank: '城主以上', note: '距離を保ちつつ正確に急所を射抜く精密さ', tags: ['precision', 'tech', 'strategist'] },
-      { name: '騎馬', cat: '合戦汎用', effect: '騎馬隊の突撃威力と機動力上昇', rank: '城主以上', note: 'スピードと瞬発力で盤面を駆け抜ける機動力', tags: ['speed', 'agility', 'vanguard'] },
-      { name: '鉄砲', cat: '合戦汎用', effect: '鉄砲隊の斉射威力と装填効率上昇', rank: '城主以上', note: '最新ツールや技術を使いこなす現代的戦闘センス', tags: ['tech', 'innovator', 'precision'] },
-      { name: '竜騎兵', cat: '合戦汎用', effect: '騎馬と鉄砲の双方の特性を併せ持つ精鋭運用', rank: '城主以上', note: 'スピード×最新技術を両立するハイブリッド型', tags: ['speed', 'tech', 'innovator'] },
-      { name: '籠城', cat: '合戦汎用', effect: '城の防衛戦時に城能力と持久力が上昇', rank: '城主以上', note: '長期の防衛戦や試験対策を粘り強く耐え抜く', tags: ['defense', 'stamina', 'admin'] },
-      { name: '攻城', cat: '合戦汎用', effect: '敵城への強攻・包囲ダメージが増加', rank: '城主以上', note: '難関目標（志望校・大案件）を攻略し切る突破力', tags: ['architect', 'vanguard', 'power'] },
-      { name: '一所懸命', cat: '内政汎用', effect: '領内集落の掌握速度が上昇', rank: '全身分', note: '一つの目標に愚直なまでに向き合う集中力', tags: ['stamina', 'admin', 'balanced'] },
-      { name: '盛名', cat: '内政汎用', effect: '周囲からの信頼獲得・代官掌握効率上昇', rank: '全身分', note: '人望と実績で自然と周囲を惹きつける求心力', tags: ['commander', 'negotiation'] },
-      { name: '治水', cat: '内政汎用', effect: '災害被害を軽減し農村開発効率を上昇', rank: '全身分', note: 'リスクを事前に防ぎインフラを整える実務力', tags: ['admin', 'architect', 'defense'] },
-      { name: '作事', cat: '内政汎用', effect: '施設建設の期間短縮とコスト軽減', rank: '全身分', note: '仕組み・ツール・環境を素早く構築するエンジニア気質', tags: ['architect', 'tech', 'admin'] },
-      { name: '商才', cat: '内政汎用', effect: '商業施設からの金銭収入と取引効率上昇', rank: '全身分', note: '費用対効果を見抜きスマートに利益を出す計算力', tags: ['merchant', 'admin', 'negotiation'] },
-      { name: '外交', cat: '内政汎用', effect: '他勢力との信用獲得速度が上昇', rank: '全身分', note: '対人折衝や他チームとの橋渡しに長ける', tags: ['negotiation', 'commander'] },
-      { name: '調略', cat: '内政汎用', effect: '敵配下への引き抜き・懐柔成功率上昇', rank: '大名以外', note: '相手のニーズを的確に読み取り味方に引き込む', tags: ['strategist', 'negotiation'] },
-      { name: '巧言', cat: '内政汎用', effect: '交渉・従属吸収の完了日数を短縮', rank: '大名以外', note: '説得力ある言葉選びで議論を優位に運ぶ', tags: ['negotiation', 'creative'] },
-      { name: '策謀', cat: '内政汎用', effect: '具申「闇討」「離間計」「土竜攻め」を実行可能', rank: '大名以外', note: '常識にとらわれない奇策や裏ルートを立案できる', tags: ['strategist', 'stealth', 'innovator'] },
-      { name: '能吏', cat: '内政汎用', effect: '具申「軍道整備」の実行と期間短縮', rank: '大名以外', note: '組織のボトルネックを解消し流れを最適化する', tags: ['admin', 'architect'] },
-      { name: '数奇', cat: '内政汎用', effect: '季節の変わり目にまれに家宝を入手', rank: '全身分', note: '音楽・デザイン・趣味への深い審美眼と運の良さ', tags: ['creative', 'eccentric', 'noble'] },
-      { name: '血気', cat: '個性', effect: '敵部隊への攻撃意欲が高く接近戦で攻撃上昇', rank: '全身分', note: '強気な攻め姿勢で主導権を握るアグレッシブ気質', tags: ['vanguard', 'courage', 'power'] },
-      { name: '乾坤', cat: '個性', effect: 'ここ一番の大勝負で戦法ゲージと威力が跳ね上がる', rank: '全身分', note: '一発逆転のクラッチ力と土壇場の勝負強さ', tags: ['reversal', 'courage', 'eccentric'] },
-      { name: '地の利', cat: '個性', effect: '地形を活かした機動力+20・回避性能上昇', rank: '全身分', note: '小柄な敏捷性や環境適応力で相手の懐へ潜り込む', tags: ['agility', 'speed', 'stealth'] },
-      { name: '堅陣', cat: '個性', effect: '陣形維持時の防御力と継戦能力が安定上昇', rank: '全身分', note: '崩れない守りと冷静な判断で戦線を支える', tags: ['defense', 'stamina', 'balanced'] },
-      { name: '射手', cat: '個性', effect: '遠距離からの牽制・支援射撃の命中効率上昇', rank: '全身分', note: '状況を俯瞰し的確なタイミングで支援・狙撃を放つ', tags: ['precision', 'strategist', 'tech'] },
-      { name: '差配', cat: '個性', effect: '部隊への命令伝達・連携反応速度が上昇', rank: '全身分', note: '的確な指示出しと役割分担でチームを機能させる', tags: ['commander', 'admin'] }
+      {"name": "暗躍", "cat": "PK追加", "effect": "調略の成功率上昇", "rank": "全身分で発動", "note": "Lv1: +4% / LV2: +8% / LV3: +12% / LV4: +16% / LV5: +20% ※固有特性「深謀」と重複する", "tags": ["stealth", "strategist", "negotiation"]},
+      {"name": "破策", "cat": "PK追加", "effect": "所属城にかかる調略の成功率減少", "rank": "側近以外", "note": "Lv1: -8% / LV2: -12% / LV3: -16% / LV4: -22% / LV5: -30%", "tags": ["strategist", "defense", "genius"]},
+      {"name": "攻勢", "cat": "合戦汎用", "effect": "自部隊の攻撃上昇", "rank": "城主以上", "note": "LV1: +3 / LV2: +4 / LV3: +5 / LV4: +6 / LV5: +8", "tags": ["vanguard", "courage", "power"]},
+      {"name": "牢固", "cat": "合戦汎用", "effect": "自部隊の防御上昇", "rank": "城主以上", "note": "LV1: +3 / LV2: +4 / LV3: +5 / LV4: +6 / LV5: +8", "tags": ["defense"]},
+      {"name": "城乗", "cat": "合戦汎用", "effect": "敵城への耐久ダメージ増加", "rank": "城主以上", "note": "LV1: +10% / LV2: +12% / LV3: +15% / LV4: +20% / LV5: +25% ※LV1の効果が説明より", "tags": ["vanguard", "tech"]},
+      {"name": "鉄壁", "cat": "合戦汎用", "effect": "所属城の耐久ダメージ減少", "rank": "城主以上", "note": "LV1: -20% / LV2: -24% / LV3: -30% / LV4: -40% / LV5: -50%", "tags": ["defense", "stamina"]},
+      {"name": "反攻", "cat": "合戦汎用", "effect": "敵強攻部隊へのダメージ増加", "rank": "城主以上", "note": "LV1: +30% / LV2: +40% / LV3: +50% / LV4: +75% / LV5: +100%", "tags": ["vanguard", "power"]},
+      {"name": "用兵", "cat": "合戦汎用", "effect": "部隊を挟撃中、自部隊の攻撃上昇", "rank": "城主以上", "note": "LV1: +5 / LV2: +6 / LV3: +7 / LV4: +8 / LV5: +10", "tags": ["vanguard", "power", "courage"]},
+      {"name": "海神", "cat": "合戦汎用", "effect": "水上での攻撃上昇", "rank": "城主以上", "note": "LV1: +10 / LV2: +12 / LV3: +14 / LV4: +17 / LV5: +20", "tags": ["vanguard", "power", "sea"]},
+      {"name": "自衛", "cat": "合戦汎用", "effect": "自勢力内で自部隊の防御上昇", "rank": "城主以上", "note": "LV1: +5 / LV2: +6 / LV3: +7 / LV4: +8 / LV5: +10 ※固有特性「絶唱」と重複する", "tags": ["defense"]},
+      {"name": "馬術", "cat": "合戦汎用", "effect": "自部隊の騎馬Lvが上昇", "rank": "城主以上", "note": "LVと同値（+1〜+5） / 「竜騎兵」「騎馬大将」と重複する", "tags": ["tech", "speed"]},
+      {"name": "砲術", "cat": "合戦汎用", "effect": "自部隊の鉄砲Lvが上昇", "rank": "城主以上", "note": "LVと同値（+1〜+5） / 「竜騎兵」「遠当て」と重複する", "tags": ["tech", "speed"]},
+      {"name": "竜騎兵", "cat": "合戦汎用", "effect": "自部隊の騎馬Lv・鉄砲Lvが上昇", "rank": "城主以上", "note": "LVと同値（+1〜+5） / 「馬術」「砲術」「登り竜」と重複する", "tags": ["speed", "tech", "innovator"]},
+      {"name": "一所懸命", "cat": "内政汎用", "effect": "同一城の郡の集落掌握速度が上昇", "rank": "側近以外発動", "note": "LV1: +10% / LV2: +12% / LV3: +15% / LV4: +20% / LV5: +30%", "tags": ["stamina", "admin", "balanced"]},
+      {"name": "盛名", "cat": "内政汎用", "effect": "城主時配下の忠誠が増加", "rank": "城主以上発動", "note": "忠誠+2 / 「人たらし」「御旗盾無」と重複しない / 効果範囲は自分の城のみ", "tags": ["commander", "negotiation"]},
+      {"name": "作事", "cat": "内政汎用", "effect": "城下施設の建設効率上昇", "rank": "全身分で発動", "note": "LV1: +15% / LV2: +20% / LV3: +25% / LV4: +30% / LV5: +50% ※城下方針での建設時にも", "tags": ["architect", "tech", "admin"]},
+      {"name": "防災", "cat": "内政汎用", "effect": "同一域に属する全ての郡で災害回避率上昇", "rank": "側近以外発動", "note": "LV1: +15% / LV2: +25% / LV3: +40% / LV4: +60% / LV5: +80%", "tags": ["admin", "architect"]},
+      {"name": "能弁", "cat": "内政汎用", "effect": "外交取次時の信用上昇量増加", "rank": "全身分で発動", "note": "威信が「拮抗」かつ姿勢が「友好」でLvと同値増加 / 軍団長には外交権が無いため直轄地のみ有効", "tags": ["negotiation", "commander"]},
+      {"name": "修繕", "cat": "内政汎用", "effect": "所属城の耐久自然回復量上昇", "rank": "側近以外発動", "note": "LV1: +30% / LV2: +50% / LV3: +100% / LV4: +150% / LV5: +250%", "tags": ["defense", "stamina", "admin"]},
+      {"name": "人脈", "cat": "内政汎用", "effect": "遠国登用に関する具申が可能", "rank": "大名以外で発動", "note": "具申「遠国登用」可能 / LVが高いと遠国登用で優秀な武将を登用しやすい", "tags": ["negotiation"]},
+      {"name": "巧言", "cat": "内政汎用", "effect": "他勢力との交渉に関する具申が可能", "rank": "領主以外発動", "note": "具申「従属取込」可能 / LVが高いと吸収完了までの日数が短縮される（調略「貢物」担当武将に任命可能 ※無印のみ）", "tags": ["negotiation", "stealth"]},
+      {"name": "策謀", "cat": "内政汎用", "effect": "特殊な調略具申が可能", "rank": "大名以外で発動", "note": "具申「闇討」「離間計」「土竜攻め」が可能 / LVが高いほど具申成功率増加（PKでは必要期間短縮）", "tags": ["stealth", "strategist"]},
+      {"name": "能吏", "cat": "内政汎用", "effect": "街道に関する具申が可能", "rank": "大名以外で発動", "note": "具申「軍道整備」可能 / LVが高いほど具申の必要日数短縮", "tags": ["admin"]},
+      {"name": "数奇", "cat": "内政汎用", "effect": "家宝をまれに入手", "rank": "全身分で発動", "note": "家宝を入手し所属勢力の大名所持となる / 同特性の配下が多い程入手率上昇（同時入手あり） / 季節の頭に判定 / 入手可能な家宝は購入可能な", "tags": ["creative", "noble"]},
+      {"name": "血気", "cat": "個性", "effect": "合戦で積極的に部隊攻撃を行う", "rank": "城主以上", "note": "最前線の城主にすると国境紛争を起こすことがある", "tags": ["vanguard", "courage", "power"]},
+      {"name": "乾坤", "cat": "個性", "effect": "合戦で積極的に退き口を襲撃", "rank": "城主以上", "note": "退き口が空いていると退き口を狙う", "tags": ["reversal", "courage", "eccentric"]},
+      {"name": "地の利", "cat": "個性", "effect": "合戦で積極的に要所を襲撃", "rank": "城主以上", "note": "敵部隊がいない要所の制圧に向かい、該当する自主行動時の機動+20", "tags": ["agility", "speed", "stealth"]},
+      {"name": "堅陣", "cat": "個性", "effect": "合戦で積極的に要所・退き口を防衛", "rank": "城主以上", "note": "要所・退き口に敵が迫ると守りに行く", "tags": ["defense", "stamina", "balanced"]},
+      {"name": "射手", "cat": "個性", "effect": "合戦で積極的に高所から射撃", "rank": "城主以上", "note": "高台付近に敵がいる場合、高台に移動する", "tags": ["precision", "strategist", "tech"]},
+      {"name": "差配", "cat": "個性", "effect": "合戦で積極的に味方部隊を支援", "rank": "城主以上", "note": "体力が減っている部隊と交戦中の敵を攻撃する", "tags": ["commander", "admin"]},
     ];
 
     // ==================== 4. 家宰特性（全41種：固有7＋汎用34） ====================
@@ -1432,7 +1426,7 @@
       // --- 5. 出自（10種）・思想（3種）・信仰（4種）判定 ---
       const identity = determineIdentityAttributes({ lea, val, int, pol, total, formData, ctx });
 
-      // --- 6. 全247種スキル・役職マッチング（好きな武将は軽微ボーナス+10のみ） ---
+      // --- 6. 全241種スキル・役職マッチング（好きな武将は軽微ボーナス+10のみ） ---
       const skills = selectAll247Skills({ lea, val, int, pol, total, formData, ctx, identity });
 
       // --- 7. おすすめ仕官先（大名家）＆スカウト役職判定 ---
@@ -1568,7 +1562,7 @@
       return { status: { name: statusScores[0].name, reason: statusScores[0].reason }, ideology, religion };
     }
 
-    // ==================== 全247種スキル・役職マッチング（好きな武将+10軽微ボーナス） ====================
+    // ==================== 全241種スキル・役職マッチング（好きな武将+10軽微ボーナス） ====================
     function selectAll247Skills({ lea, val, int, pol, total, formData, ctx, identity }) {
       const tw = ctx.tagWeights;
       const fav = formData.favOfficer || '';
@@ -1588,7 +1582,7 @@
         if (preferVal && t.stat === '武勇') bonus += 16;
         if (!preferVal && t.stat === '知略') bonus += 16;
         if (Math.abs(val - int) <= 5) bonus += 4;
-        if (formData.height <= 161 && (t.name === '赤備突撃' || t.name === '井伊の赤鬼')) bonus += 12;
+        if (formData.height <= 161 && t.name === '井伊の赤鬼') bonus += 12;
         if (formData.rank <= 3 && t.stat === '知略' && t.ct <= 1050) bonus += 8;
         return { item: t, score: scoreItem(t, bonus) };
       }).sort((a, b) => b.score - a.score);
@@ -1596,7 +1590,7 @@
       const favTacticHit = matchesFavOfficer(fav, bestTactic);
       const tacticReason = `${bestTactic.stat}主軸（武勇${val}／知略${int}）の戦闘スタイルと資質に適合。${favTacticHit ? `憧れの「${fav}」の気風も響き合った。` : `代表武将・${bestTactic.holder}の戦法思想が現代実績と重なる。`}`;
 
-      // 2. 特性・個性（固有74＋汎用30＝全104種からシナジー最適3枠）
+      // 2. 特性・個性（固有68＋汎用30＝全98種からシナジー最適3枠）
       const allTraits = [
         ...PK_UNIQUE_TRAITS.map(x => ({ ...x, _type: '固有' })),
         ...PK_GENERAL_TRAITS.map(x => ({ ...x, _type: x.cat === '個性' ? '個性' : '汎用' }))
@@ -1604,11 +1598,9 @@
       const scoredTraits = allTraits.map(tr => {
         let bonus = 0;
         if (formData.height <= 161 && tr.name === '地の利') bonus += 14;
-        if (identity.religion.name === '基督教' && (tr.name === '南蛮の知識' || tr.name === '切支丹大名')) bonus += 12;
-        if (identity.religion.name === '一向宗' && tr.name === '一向宗門主') bonus += 12;
         let sc = scoreItem(tr, bonus);
         // 固有（金）特性は希少：スコアを減衰
-        if (tr._type === '固有') sc = sc * 0.75 - 5;
+        if (tr._type === '固有') sc = sc * 0.7 - 9;
         return { item: tr, score: sc };
       }).sort((a, b) => b.score - a.score);
 
@@ -2861,7 +2853,7 @@
       `;
     }
 
-    // ==================== 全247種 PK辞書モーダル ====================
+    // ==================== 全241種 PK辞書モーダル ====================
     function renderDict() {
       const content = getEl('dictContent');
       if (!content) return;
@@ -3194,7 +3186,7 @@
         execImportBtn.addEventListener('click', () => doImportFromText(importInput?.value));
       }
 
-      // 全247種 PK辞書モーダル
+      // 全241種 PK辞書モーダル
       const dictModal = getEl('dictModal');
       getEl('openDictBtn')?.addEventListener('click', () => {
         if (dictModal) {
