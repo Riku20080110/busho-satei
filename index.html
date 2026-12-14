@@ -1399,7 +1399,7 @@
       const sportsMap = {
         none:         { bonus: -9, cap: 76, label: '文化系・運動部なし' },
         recreation:   { bonus:  0, cap: 82, label: '運動・筋トレ習慣あり' },
-        club_regular: { bonus: 10, cap: 90, label: '運動部・武道レギュラー' },
+        club_regular: { bonus:  7, cap: 80, label: '運動部・武道レギュラー' },
         club_ace:     { bonus: 17, cap: 96, label: '運動部エース・有段級' }
       };
       const sp = sportsMap[formData.sports] || sportsMap.none;
@@ -1407,8 +1407,8 @@
       const clubYearsMap = {
         none:  { bonus: 0, label: '' },
         short: { bonus: 2, label: '1〜2年' },
-        mid:   { bonus: 5, label: '3〜5年' },
-        long:  { bonus: 8, label: '6年以上' }
+        mid:   { bonus: 4, label: '3〜5年' },
+        long:  { bonus: 6, label: '6年以上' }
       };
       const clubResultMap = {
         none:     { bonus: 0,  capBonus: 0, label: '' },
@@ -1463,7 +1463,7 @@
           const bmiB = formData.weight / Math.pow(formData.height / 100, 2);
           const strongPt = ptRaw >= 12 || pt.grade === 'A' || pt.grade === 'B' || pt.grip >= 48 || pt.throwDist >= 28;
           if (bmiB >= 25 && formData.weight >= 75 && strongPt) {
-            bulkBonus = Math.min(6, Math.max(3, Math.round(ptRaw * 0.15)));
+            bulkBonus = Math.min(4, Math.max(2, Math.round(ptRaw * 0.12)));
             bulkCapBonus = 3;
             bulkLabel = '／巨漢の剛力（高BMI×体力テスト良好）';
           }
@@ -1484,10 +1484,10 @@
         else if (bmi < 18.5) weightDelta = -2;
       }
 
-      const bioCombatBoost = Math.min(7, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.16);
-      let valRaw = 46 + (qVal - 4) * 1.6 + sp.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + weightDelta + bulkBonus + bioCombatBoost;
+      const bioCombatBoost = Math.min(4, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.12);
+      let valRaw = 47 + (qVal - 4) * 1.3 + sp.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + weightDelta + bulkBonus + bioCombatBoost;
       if (formData.role === 'vanguard') valRaw += 3;
-      const valCap = Math.min(99, sp.cap + cr.capBonus + ptCapBonus + bulkCapBonus + (bioCombatBoost >= 6 ? 2 : 0));
+      const valCap = Math.min(99, sp.cap + cr.capBonus + Math.min(4, ptCapBonus + bulkCapBonus + (bioCombatBoost >= 3 ? 1 : 0)));
       const val = clamp(Math.min(valRaw, valCap), 45, 99);
       const valDeltaText = `（部活動：${clubParts.join('・') || '運動歴なし'}${bmiText}${bulkLabel}${hasAnyPt ? (ptSubstitutesClub ? '／新体力テストを部活代わりに判定：' : '／体力テスト補助：') + (ptSummaryParts.slice(0, 2).join('・') || '入力済') : ''}）`;
       notes.push(`武勇：${clubParts.join('・') || sp.label}${hasAnyPt ? (ptSubstitutesClub ? '（新体力テストを部活代わりに判定）' : '（新体力テストは補助）') : ''}`);
