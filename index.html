@@ -162,11 +162,34 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1 p-3 rounded-xl bg-red-950/25 border border-red-500/35">
+            <p class="sm:col-span-2 text-xs font-bold text-red-300">🥋 【武勇の主判定】部活動・競技歴（武勇への影響が最も大きい項目）</p>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">部活・競技の継続年数（通算・複数競技は最長のもの）</label>
+              <select id="inputClubYears" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-red-400 focus:outline-none px-3 py-2 text-xs sm:text-sm text-white">
+                <option value="none">なし</option>
+                <option value="short">1〜2年</option>
+                <option value="mid">3〜5年</option>
+                <option value="long">6年以上</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">部活・競技の最高実績</label>
+              <select id="inputClubResult" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-red-400 focus:outline-none px-3 py-2 text-xs sm:text-sm text-white">
+                <option value="none">特になし・大会経験なし</option>
+                <option value="school">校内・地区大会レベル</option>
+                <option value="pref">県大会出場・上位</option>
+                <option value="region">近畿・地方大会レベル</option>
+                <option value="national">全国大会レベル</option>
+              </select>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
             <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">運動部・スポーツ・武道歴</label>
+              <label class="block text-xs font-bold text-slate-300 mb-1">運動部・スポーツ・武道歴（部活での立ち位置）</label>
               <select id="inputSports" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-xs sm:text-sm text-white">
-                <option value="none">運動部経験なし（新体力テストや武勇伝で挽回可）</option>
+                <option value="none">運動部経験なし（武勇伝などで挽回可）</option>
                 <option value="recreation">趣味・体育・筋トレ習慣あり</option>
                 <option value="club_regular">中高の運動部・武道経験あり（レギュラー・県大会級）</option>
                 <option value="club_ace">運動部エース・武道有段・全国/近畿大会レベル</option>
@@ -263,14 +286,14 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
             <div class="flex items-center gap-2 flex-wrap">
               <h3 class="font-serif-jp font-bold text-base text-red-300">
-                三、新体力テスト結果
+                三、新体力テスト結果（補助指標）
               </h3>
               <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-600">
                 任意・未入力OK
               </span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[11px] text-red-200/85 hidden sm:inline">※覚えていなければ空欄のままでペナルティなし</span>
+              <span class="text-[11px] text-red-200/85 hidden sm:inline">※武勇への影響は小さめの補助指標。空欄でペナルティなし</span>
               <button type="button" id="togglePtBtn" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-200 font-bold transition">
                 ▼ 入力欄を開く（任意）
               </button>
@@ -1136,6 +1159,8 @@
       if (data.role === 'admin') { addTag('admin', 22); addTag('architect', 10); }
       if (data.role === 'balanced') { addTag('balanced', 18); }
 
+      if (data.clubResult === 'national' || data.clubResult === 'region') { addTag('combat', 12); addTag('vanguard', 8); }
+      if (data.clubYears === 'long') addTag('stamina', 8);
       if (data.sports === 'club_ace') { addTag('combat', 16); addTag('vanguard', 12); addTag('stamina', 10); }
       else if (data.sports === 'club_regular') { addTag('stamina', 10); addTag('vanguard', 8); }
       else if (data.sports === 'none') { addTag('strategist', 6); addTag('defense', 5); }
@@ -1163,13 +1188,14 @@
       else if (data.height >= 179) { addTag('power', 14); addTag('vanguard', 8); }
 
       const pt = data.pt || {};
-      if (pt.grip >= 46) addTag('power', 16);
-      if (pt.sprint && pt.sprint <= 6.8) { addTag('speed', 18); addTag('agility', 10); }
-      if (pt.shuttle >= 95) addTag('stamina', 18);
-      if (pt.jump >= 230) { addTag('vanguard', 12); addTag('speed', 10); }
-      if (pt.sideStep >= 56) addTag('agility', 16);
-      if (pt.throwDist >= 26) { addTag('precision', 14); addTag('power', 8); }
-      if (pt.situp >= 30) addTag('stamina', 12);
+      // 新体力テストは補助指標のため、タグへの影響も小さめ
+      if (pt.grip >= 46) addTag('power', 6);
+      if (pt.sprint && pt.sprint <= 6.8) { addTag('speed', 8); addTag('agility', 5); }
+      if (pt.shuttle >= 95) addTag('stamina', 8);
+      if (pt.jump >= 230) { addTag('vanguard', 5); addTag('speed', 4); }
+      if (pt.sideStep >= 56) addTag('agility', 7);
+      if (pt.throwDist >= 26) { addTag('precision', 6); addTag('power', 3); }
+      if (pt.situp >= 30) addTag('stamina', 5);
 
       // 4. 順位パーセンタイル
       const rankPct = data.rank / Math.max(1, data.rankTotal);
@@ -1217,12 +1243,29 @@
 
       // --- 2. 武勇（運動歴＋任意の新体力テスト＋身長補正） ---
       const sportsMap = {
-        none:         { bonus: -6, cap: 78, label: '文化系・運動部なし' },
-        recreation:   { bonus:  0, cap: 84, label: '運動・筋トレ習慣あり' },
-        club_regular: { bonus:  7, cap: 91, label: '運動部・武道レギュラー' },
-        club_ace:     { bonus: 13, cap: 97, label: '運動部エース・有段級' }
+        none:         { bonus: -9, cap: 76, label: '文化系・運動部なし' },
+        recreation:   { bonus:  0, cap: 82, label: '運動・筋トレ習慣あり' },
+        club_regular: { bonus: 10, cap: 90, label: '運動部・武道レギュラー' },
+        club_ace:     { bonus: 17, cap: 96, label: '運動部エース・有段級' }
       };
       const sp = sportsMap[formData.sports] || sportsMap.none;
+      // 部活動の継続年数・最高実績（武勇の主判定）
+      const clubYearsMap = {
+        none:  { bonus: 0, label: '' },
+        short: { bonus: 2, label: '1〜2年' },
+        mid:   { bonus: 5, label: '3〜5年' },
+        long:  { bonus: 8, label: '6年以上' }
+      };
+      const clubResultMap = {
+        none:     { bonus: 0,  capBonus: 0, label: '' },
+        school:   { bonus: 2,  capBonus: 0, label: '地区大会' },
+        pref:     { bonus: 6,  capBonus: 1, label: '県大会' },
+        region:   { bonus: 10, capBonus: 3, label: '近畿・地方大会' },
+        national: { bonus: 14, capBonus: 5, label: '全国大会' }
+      };
+      const cy = clubYearsMap[formData.clubYears] || clubYearsMap.none;
+      const cr = clubResultMap[formData.clubResult] || clubResultMap.none;
+      const clubParts = [sp.label, cy.label, cr.label].filter(Boolean);
       const pt = formData.pt || {};
       const hasAnyPt = (pt.grade && pt.grade !== 'none') || pt.grip || pt.sprint || pt.shuttle || pt.jump || pt.sideStep || pt.throwDist || pt.situp;
 
@@ -1247,7 +1290,9 @@
         if (pt.sideStep >= 58) { ptBoost += 3; }
         if (pt.throwDist >= 28) { ptBoost += 3; }
         if (pt.situp >= 32) { ptBoost += 2; }
-        ptBoost = Math.min(16, Math.max(-8, ptBoost));
+        // 新体力テストは補助指標：影響を約4割に圧縮（加点上限+6／減点下限-3／上限緩和は最大+3）
+        ptBoost = Math.min(6, Math.max(-3, Math.round(ptBoost * 0.4)));
+        ptCapBonus = Math.min(3, Math.round(ptCapBonus * 0.4));
       }
 
       // 身長補正（小柄は純パワーわずかに調整する代わりに俊敏タグ加算済）
@@ -1255,15 +1300,13 @@
       if (formData.height <= 161) heightDelta = -3;
       else if (formData.height >= 180) heightDelta = 2;
 
-      const bioCombatBoost = Math.min(9, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.16);
-      let valRaw = 46 + (qVal - 4) * (hasAnyPt ? 1.8 : 2.0) + sp.bonus + ptBoost + heightDelta + bioCombatBoost;
+      const bioCombatBoost = Math.min(7, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.16);
+      let valRaw = 46 + (qVal - 4) * 1.6 + sp.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + bioCombatBoost;
       if (formData.role === 'vanguard') valRaw += 3;
-      const valCap = Math.min(99, sp.cap + ptCapBonus + (bioCombatBoost >= 6 ? 3 : 0));
+      const valCap = Math.min(99, sp.cap + cr.capBonus + ptCapBonus + (bioCombatBoost >= 6 ? 2 : 0));
       const val = clamp(Math.min(valRaw, valCap), 45, 99);
-      const valDeltaText = hasAnyPt
-        ? `（体力テスト反映：${ptSummaryParts.slice(0, 2).join('・') || '入力済'}）`
-        : `（体力テスト未入力・運動歴＆武勇伝査定）`;
-      notes.push(`武勇：${sp.label}${hasAnyPt ? '＋新体力テスト' : ''}`);
+      const valDeltaText = `（部活動：${clubParts.join('・') || '運動歴なし'}${hasAnyPt ? '／体力テスト補助：' + (ptSummaryParts.slice(0, 2).join('・') || '入力済') : ''}）`;
+      notes.push(`武勇：${clubParts.join('・') || sp.label}${hasAnyPt ? '（新体力テストは補助）' : ''}`);
 
       // --- 3. 知略（順位÷母数のパーセンタイルを最重視・自己申告インフレ抑制） ---
       const pct = ctx.rankPct;
@@ -1362,6 +1405,8 @@
         inputs: {
           sports: formData.sports,
           role: formData.role,
+          clubYears: formData.clubYears || 'none',
+          clubResult: formData.clubResult || 'none',
           ldrRoleRank: formData.ldrRoleRank,
           ldrTeamSize: formData.ldrTeamSize,
           polDiscipline: formData.polDiscipline,
@@ -2402,6 +2447,8 @@
       setVal(['inputFavOfficer', 'favOfficer'], o.favOfficer || '');
       setVal('inputSports', inp.sports || 'none');
       setVal('inputRole', inp.role || 'balanced');
+      setVal('inputClubYears', inp.clubYears || 'none');
+      setVal('inputClubResult', inp.clubResult || 'none');
       setVal(['inputLdrRoleRank', 'ldrRoleRank'], inp.ldrRoleRank || 'follower');
       setVal(['inputLdrTeamSize', 'ldrTeamSize'], inp.ldrTeamSize || 'solo');
       setVal(['inputPolDiscipline', 'polDiscipline'], inp.polDiscipline || 'normal');
@@ -2817,6 +2864,8 @@
             favOfficer: (getEl('inputFavOfficer', 'favOfficer')?.value || '').trim(),
             sports: getEl('inputSports')?.value || 'none',
             role: getEl('inputRole')?.value || 'balanced',
+            clubYears: getEl('inputClubYears')?.value || 'none',
+            clubResult: getEl('inputClubResult')?.value || 'none',
             ldrRoleRank: getEl('inputLdrRoleRank', 'ldrRoleRank')?.value || 'follower',
             ldrTeamSize: getEl('inputLdrTeamSize', 'ldrTeamSize')?.value || 'solo',
             polDiscipline: getEl('inputPolDiscipline', 'polDiscipline')?.value || 'normal',
