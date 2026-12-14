@@ -1607,8 +1607,8 @@
       const chosenTraits = [];
       const usedMainTags = new Set();
       // 固有（金）特性の枠数：通常1枠、総合能力が非常に高い場合のみ2枠
-      // 特性の枠数：本編では信玄級（総合約380）でも3つ。普通の武将は1〜2つ
-      const traitSlots = total >= 350 ? 3 : total >= 290 ? 2 : 1;
+      // 特性の枠数：本編では信玄級（総合約380）でも3つ。普通の武将は最低2つ
+      const traitSlots = total >= 350 ? 3 : 2;
       const maxUnique = traitSlots >= 3 ? 2 : 1;
       const uniqueCount = () => chosenTraits.filter(x => x._type === '固有').length;
       // 固有（金）特性は全員に最低1つ確定：最もスコアの高い固有特性を先に確保
