@@ -1286,6 +1286,7 @@
       let ptBoost = 0;
       let ptCapBonus = 0;
       let ptSubstitutesClub = false;
+      let bulkBonus = 0, bulkCapBonus = 0, bulkLabel = '';
       const ptSummaryParts = [];
       if (hasAnyPt) {
         const gradeBonus = { A: 11, B: 6, C: 1, D: -3, E: -7, none: 0 };
@@ -1317,6 +1318,16 @@
           ptBoost = Math.min(10 - sp.bonus, Math.max(-3, Math.round(ptRaw * 0.5)));
           ptCapBonus = Math.max(0, Math.round(ptBoost * 0.5));
         }
+        // 巨漢の剛力：BMIが高く体重もある人が、新体力テストで良い結果を出している場合は追加で強くする
+        if (formData.weight > 0) {
+          const bmiB = formData.weight / Math.pow(formData.height / 100, 2);
+          const strongPt = ptRaw >= 12 || pt.grade === 'A' || pt.grade === 'B' || pt.grip >= 48 || pt.throwDist >= 28;
+          if (bmiB >= 25 && formData.weight >= 75 && strongPt) {
+            bulkBonus = Math.min(6, Math.max(3, Math.round(ptRaw * 0.15)));
+            bulkCapBonus = 3;
+            bulkLabel = '／巨漢の剛力（高BMI×体力テスト良好）';
+          }
+        }
       }
 
       // 身長補正（小柄は純パワーわずかに調整する代わりに俊敏タグ加算済）
@@ -1334,11 +1345,11 @@
       }
 
       const bioCombatBoost = Math.min(7, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.16);
-      let valRaw = 46 + (qVal - 4) * 1.6 + sp.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + weightDelta + bioCombatBoost;
+      let valRaw = 46 + (qVal - 4) * 1.6 + sp.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + weightDelta + bulkBonus + bioCombatBoost;
       if (formData.role === 'vanguard') valRaw += 3;
-      const valCap = Math.min(99, sp.cap + cr.capBonus + ptCapBonus + (bioCombatBoost >= 6 ? 2 : 0));
+      const valCap = Math.min(99, sp.cap + cr.capBonus + ptCapBonus + bulkCapBonus + (bioCombatBoost >= 6 ? 2 : 0));
       const val = clamp(Math.min(valRaw, valCap), 45, 99);
-      const valDeltaText = `（部活動：${clubParts.join('・') || '運動歴なし'}${bmiText}${hasAnyPt ? (ptSubstitutesClub ? '／新体力テストを部活代わりに判定：' : '／体力テスト補助：') + (ptSummaryParts.slice(0, 2).join('・') || '入力済') : ''}）`;
+      const valDeltaText = `（部活動：${clubParts.join('・') || '運動歴なし'}${bmiText}${bulkLabel}${hasAnyPt ? (ptSubstitutesClub ? '／新体力テストを部活代わりに判定：' : '／体力テスト補助：') + (ptSummaryParts.slice(0, 2).join('・') || '入力済') : ''}）`;
       notes.push(`武勇：${clubParts.join('・') || sp.label}${hasAnyPt ? (ptSubstitutesClub ? '（新体力テストを部活代わりに判定）' : '（新体力テストは補助）') : ''}`);
 
       // --- 3. 知略（順位÷母数のパーセンタイルを最重視・自己申告インフレ抑制） ---
