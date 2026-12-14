@@ -2324,6 +2324,33 @@
         const json = new TextDecoder().decode(bytes);
         const c = JSON.parse(json);
         if (!c || !c.n) return null;
+        if (!('vl' in c) && typeof c.v === 'number' && c.v >= 30 && ('l' in c) && ('tc' in c)) {
+          // 旧形式（初期版の共有コード）：l=統率 v=武勇 i=知略 p=政務 a=AI評価 tc=戦法 tr=特性 c=列伝
+          const lea = Number(c.l) || 60, val = Number(c.v) || 60, int = Number(c.i) || 60, pol = Number(c.p) || 60;
+          const total = lea + val + int + pol;
+          const rank = Number(c.r) || 20, rankTotal = 43;
+          const allTraits = [
+            ...PK_UNIQUE_TRAITS.map(x => ({ ...x, type: '固有' })),
+            ...PK_GENERAL_TRAITS.map(x => ({ ...x, type: x.cat === '個性' ? '個性' : '汎用' }))
+          ];
+          const traits = (Array.isArray(c.tr) ? c.tr : []).map(n => allTraits.find(x => x.name === String(n))).filter(Boolean)
+            .map(t => ({ name: t.name, type: t.type, effect: t.effect, holder: t.holder || t.cat || '汎用', reason: t.note || '' })).slice(0, 3);
+          const tac = PK_TACTICS.find(x => x.name === c.tc) || PK_TACTICS[0];
+          const dflt = n => ({ name: n, reason: '共有コードより登録' });
+          return {
+            name: String(c.n).slice(0, 40), title: String(c.t || '乱世の客将').slice(0, 60),
+            rank, rankTotal, height: Number(c.h) || 170, weight: 0, toeic: 0,
+            ideologyChoice: 'auto', religionChoice: 'auto', favOfficer: '',
+            lea, val, int, pol, total,
+            aiLevel: ['S', 'A', 'B', 'C', 'D'].includes(c.a) ? c.a : getAiLevel(total, rank / rankTotal),
+            status: dflt('武士'), ideology: dflt('中道'), religion: dflt('信仰なし'),
+            clan: { name: '織田家', role: '客将', reason: '共有コードより登録' },
+            tactic: { ...tac, reason: tac.note || '' }, traits,
+            karo: { ...PK_KARO_TRAITS[0], reason: '共有コードより登録' }, bugyo: { ...PK_BUGYO_TRAITS[0], reason: '共有コードより登録' },
+            breakdown: '旧形式の共有コードから取り込み', comment: String(c.c || '').slice(0, 1500),
+            importedAt: Date.now(), updatedAt: Date.now()
+          };
+        }
         if (c.v >= 10) {
           // 軽量形式：名前から辞書で詳細を復元
           const findBy = (arr, name) => arr.find(x => x.name === name);
@@ -2412,16 +2439,17 @@
       const rawCode = code.replace(/^BUSHO_CODE:/, '');
       const baseUrl = window.location.origin + window.location.pathname;
       const shareUrl = `${baseUrl}?busho=${rawCode}`;
+      const traitNames = (officer.traits || []).map(t => t.name).join('・');
       return [
         `【戦国武将 ガチ査定結果】`,
-        `■ ${officer.name}（異名：${officer.title}）`,
-        `■ 総合：${officer.total}（AI評価：${officer.aiLevel}）｜順位：${officer.rank}位/${officer.rankTotal || 43}人中`,
-        `■ 統率:${officer.lea} / 武勇:${officer.val} / 知略:${officer.int} / 政務:${officer.pol}`,
-        `■ 固有戦法：『${officer.tactic.name}』｜仕官先：${officer.clan ? officer.clan.name : '-'}`,
-        `▼ 友達の名鑑に取り込むコード（このまま貼り付けOK）`,
-        code,
-        shareUrl.startsWith('http') ? `▼ 共有リンク：${shareUrl}` : ''
-      ].filter(Boolean).join('\n');
+        `武将名：${officer.name}（${officer.rank}位/${officer.rankTotal || 43}人）`,
+        `異名：【${officer.title}】`,
+        `統率:${officer.lea} / 武勇:${officer.val} / 知略:${officer.int} / 政務:${officer.pol}（合計:${officer.total} / AI:${officer.aiLevel}）`,
+        `戦法：${officer.tactic.name}｜特性：${traitNames}`,
+        `▼名鑑サイトURL：`,
+        shareUrl,
+        code
+      ].join('\n');
     }
 
     // ==================== 4軸レーダーチャート描画（Canvas 2D） ====================
