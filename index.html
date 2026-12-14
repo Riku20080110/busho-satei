@@ -1154,7 +1154,9 @@
 
     function extractSemanticContext(data) {
       const tagWeights = {};
-      const addTag = (tag, w) => { tagWeights[tag] = (tagWeights[tag] || 0) + w; };
+      const bioWeights = {}; // 武勇伝（自由記述）由来のタグだけを別集計（戦法・特性の選出で重視）
+      let inBio = true;
+      const addTag = (tag, w) => { tagWeights[tag] = (tagWeights[tag] || 0) + w; if (inBio) bioWeights[tag] = (bioWeights[tag] || 0) + w; };
       const bio = data.bio || '';
       const matchedFactors = [];
 
@@ -1180,6 +1182,7 @@
       const hoursMatch = bio.match(/\d{3,4}\s*時間/);
       if (hoursMatch) { concreteHighlights.push(hoursMatch[0] + 'のやり込み'); addTag('stamina', 8); addTag('strategist', 8); }
 
+      inBio = false;
       // 2. 選択プロフィールのタグ反映
       if (data.role === 'strategist') { addTag('strategist', 20); addTag('genius', 10); }
       if (data.role === 'commander') { addTag('commander', 22); addTag('balanced', 8); }
@@ -1245,7 +1248,7 @@
       if (ans[11] >= 4) addTag('innovator', 10); // Q12
       if (ans[13] >= 4) addTag('architect', 10); // Q14
 
-      return { tagWeights, matchedFactors, concreteHighlights, rankPct };
+      return { tagWeights, bioWeights, matchedFactors, concreteHighlights, rankPct };
     }
 
     // ==================== 四能力客観スコア算出＆総合AI判定 ====================
@@ -1567,9 +1570,15 @@
       const tw = ctx.tagWeights;
       const fav = formData.favOfficer || '';
 
+      const bw = ctx.bioWeights || {};
+      const bioText = (formData.bio || '').replace(/[\s　]/g, '');
+      // 戦法・特性は武勇伝（自由記述）を最重視：武勇伝由来のタグ×2.2＋その他のタグ×0.45
       const scoreItem = (item, extraBonus = 0) => {
         let s = extraBonus;
-        (item.tags || []).forEach(t => { s += (tw[t] || 0); });
+        (item.tags || []).forEach(t => { s += (bw[t] || 0) * 2.2 + Math.max(0, (tw[t] || 0) - (bw[t] || 0)) * 0.45; });
+        // 武勇伝の中に所持武将名・スキル名がそのまま登場したら大きく加点
+        const holderNames = String(item.holder || '').split(/[、,]/).map(x => x.replace(/\(.*\)/, '').trim()).filter(x => x.length >= 2);
+        if (bioText && (holderNames.some(h => bioText.includes(h) || (h.length >= 3 && bioText.includes(h.slice(-2)))) || (item.name && item.name.length >= 2 && bioText.includes(item.name)))) s += 25;
         // 好きな武将一致時の軽微ボーナス（+10点：客観実績が真逆なら覆らない絶妙バランス）
         if (matchesFavOfficer(fav, item)) s += 10;
         return s;
