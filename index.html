@@ -615,6 +615,9 @@
           <p class="text-xs text-slate-400">自分の武将は「再査定・削除」可能／管理者認証で全員削除・全リセット解放</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="exportPublicBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 text-xs font-bold transition">
+            📋 共有名簿用データをコピー
+          </button>
           <button type="button" id="openImportBtn" class="px-3 py-1.5 rounded-lg bg-sky-600/30 hover:bg-sky-600/50 border border-sky-400/60 text-sky-200 text-xs font-bold transition">
             📥 友達の結果を取込
           </button>
@@ -1971,9 +1974,67 @@
       }
     }
 
+    // ==================== 全員共有名簿（リポジトリの busho-roster.json） ====================
+    // 公開するのは 名前・順位・四能力・戦法・特性 まで。体重・身長・武勇伝・列伝などは載せない。
+    let sharedList = [];
+
+    function normalizeShared(r) {
+      const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+      const lea = num(r.lea, 60), val = num(r.val, 60), int = num(r.int, 60), pol = num(r.pol, 60);
+      const hidden = { name: '非公開', reason: '共有名簿の公開範囲外です' };
+      return {
+        id: 'shared_' + String(r.name),
+        shared: true,
+        name: String(r.name).slice(0, 40),
+        title: String(r.title || '').slice(0, 60),
+        rank: num(r.rank, 20),
+        rankTotal: Math.max(1, num(r.rankTotal, 43)),
+        lea, val, int, pol, total: lea + val + int + pol,
+        aiLevel: ['S', 'A', 'B', 'C'].includes(r.aiLevel) ? r.aiLevel : 'B',
+        status: hidden, ideology: hidden, religion: hidden,
+        clan: { name: '非公開', role: '', reason: '' },
+        tactic: { name: String((r.tactic && r.tactic.name) || '-').slice(0, 30), stat: String((r.tactic && r.tactic.stat) || ''), ct: '-', effect: '（共有名簿では非公開）', holder: '-' },
+        traits: (Array.isArray(r.traits) ? r.traits : []).slice(0, 3).map(t => ({ name: String(t).slice(0, 30), type: '-', effect: '（共有名簿では非公開）', reason: '' })),
+        karo: { name: '非公開', kind: '', merit: '-', demerit: '-', holder: '-', reason: '' },
+        bugyo: { name: '非公開', kind: '', effect: '-', holder: '-', reason: '' },
+        breakdown: '共有名簿から読み込んだデータです（詳細は非公開）。',
+        comment: '',
+        updatedAt: 0
+      };
+    }
+
+    function mergeSharedIntoRoster() {
+      const names = new Set(roster.filter(o => !o.shared).map(getOfficerKey));
+      roster = roster.filter(o => !o.shared).concat(sharedList.filter(o => !names.has(getOfficerKey(o))));
+    }
+
+    async function loadSharedRoster() {
+      try {
+        const res = await fetch('busho-roster.json', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const arr = await res.json();
+        if (!Array.isArray(arr)) return;
+        sharedList = arr.filter(r => r && typeof r === 'object' && r.name).slice(0, 500).map(normalizeShared);
+        mergeSharedIntoRoster();
+        refreshAllViews();
+      } catch (e) {
+        console.warn('shared roster load skipped:', e);
+      }
+    }
+
+    // 自分の名鑑から「公開用データ」を作る（共有名簿に載せてよい項目だけ）
+    function buildPublicRosterJson() {
+      return JSON.stringify(roster.filter(o => !o.shared).map(o => ({
+        name: o.name, title: o.title || '', rank: o.rank, rankTotal: o.rankTotal || 43,
+        lea: o.lea, val: o.val, int: o.int, pol: o.pol, aiLevel: o.aiLevel || 'B',
+        tactic: { name: (o.tactic && o.tactic.name) || '', stat: (o.tactic && o.tactic.stat) || '' },
+        traits: (o.traits || []).map(t => t.name)
+      })), null, 2);
+    }
+
     function saveStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(roster.filter(o => !o.shared)));
         localStorage.setItem(OWNED_KEY, JSON.stringify([...ownedKeys]));
       } catch (e) {
         console.warn('storage save error:', e);
@@ -1981,6 +2042,7 @@
     }
 
     function canModifyOfficer(officer) {
+      if (officer && officer.shared) return false;
       if (isAdminMode) return true;
       return ownedKeys.has(getOfficerKey(officer));
     }
@@ -2570,6 +2632,7 @@
               <div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded text-[10px] font-black ${getAiBadgeClass(o.aiLevel || 'B')}">AI:${escapeHtml(o.aiLevel || 'B')}</span>
+                  ${o.shared ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 text-[10px] font-bold">🌐 共有名簿</span>' : ''}
                   <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">${escapeHtml(o.rank)}位/${escapeHtml(o.rankTotal || 43)}人中</span>
                   ${o.status ? `<span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[10px] font-bold">${escapeHtml(o.status.name)}・${escapeHtml(o.ideology?.name || '中道')}</span>` : ''}
                 </div>
@@ -2598,7 +2661,7 @@
 
             <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-800/80">
               <button type="button" data-action="view" data-key="${key}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition">👁️ 詳細</button>
-              <button type="button" data-action="share" data-key="${key}" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/40 text-amber-200 text-[11px] font-bold transition">📤 共有</button>
+              ${o.shared ? '' : `<button type="button" data-action="share" data-key="${key}" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/40 text-amber-200 text-[11px] font-bold transition">📤 共有</button>`}
               ${modifiable ? `
                 <button type="button" data-action="edit" data-key="${key}" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-sky-200 text-[11px] font-bold transition">✏️ 再査定</button>
                 <button type="button" data-action="delete" data-key="${key}" class="px-2.5 py-1 rounded-lg bg-red-600/25 hover:bg-red-600/40 border border-red-500/40 text-red-200 text-[11px] font-bold transition">🗑️ 削除</button>
@@ -2874,6 +2937,7 @@
     // ==================== 初期化＆イベントリスナー登録 ====================
     document.addEventListener('DOMContentLoaded', () => {
       loadStorage();
+      loadSharedRoster();
       renderQuestions();
       refreshAllViews();
       updateAdminUI();
@@ -3104,8 +3168,15 @@
         if (!isAdminMode || !window.confirm('このブラウザの名鑑を初期状態に戻します。よろしいですか？')) return;
         roster = JSON.parse(JSON.stringify(PRESET_OFFICERS)).map((o, idx) => ({ ...o, id: `preset_${idx + 1}`, updatedAt: Date.now(), isPreset: true }));
         ownedKeys = new Set();
+        mergeSharedIntoRoster();
         saveStorage(); refreshAllViews();
         showToast('名鑑を初期状態に戻しました', 'warn');
+      });
+
+      // 共有名簿用（公開してよい項目だけ）データのコピー
+      getEl('exportPublicBtn')?.addEventListener('click', async () => {
+        const ok = await copyTextSafe(buildPublicRosterJson());
+        showToast(ok ? '📋 共有名簿用データをコピーしました（名前・順位・四能力・戦法・特性のみ）' : 'コピーに失敗しました', ok ? 'success' : 'error');
       });
 
       // 新体力テスト入力欄の開閉
