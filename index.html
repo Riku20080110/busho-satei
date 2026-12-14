@@ -2269,8 +2269,9 @@
 
     // ==================== 共有コード エンコード / デコード ====================
     function encodeBushoCode(officer) {
+      // v10：名前だけを入れた軽量形式（URLが短くなり、LINE等でも途切れにくい）。詳細は受け取り側で辞書から復元
       const compact = {
-        v: 9,
+        v: 10,
         n: officer.name,
         t: officer.title,
         r: officer.rank,
@@ -2286,16 +2287,14 @@
         i: officer.int,
         p: officer.pol,
         al: officer.aiLevel,
-        st: officer.status,
-        id: officer.ideology,
-        rl: officer.religion,
-        cl: officer.clan,
-        tc: officer.tactic,
-        tr: officer.traits,
-        kr: officer.karo,
-        bg: officer.bugyo,
-        bk: officer.breakdown || '',
-        cm: officer.comment || ''
+        st: officer.status && officer.status.name,
+        id: officer.ideology && officer.ideology.name,
+        rl: officer.religion && officer.religion.name,
+        cl: officer.clan ? [officer.clan.name, officer.clan.role] : null,
+        tc: officer.tactic && officer.tactic.name,
+        tr: (officer.traits || []).map(t => t && t.name).filter(Boolean),
+        kr: officer.karo && officer.karo.name,
+        bg: officer.bugyo && officer.bugyo.name
       };
       const json = JSON.stringify(compact);
       const bytes = new TextEncoder().encode(json);
@@ -2325,6 +2324,50 @@
         const json = new TextDecoder().decode(bytes);
         const c = JSON.parse(json);
         if (!c || !c.n) return null;
+        if (c.v >= 10) {
+          // 軽量形式：名前から辞書で詳細を復元
+          const findBy = (arr, name) => arr.find(x => x.name === name);
+          const allTraits = [
+            ...PK_UNIQUE_TRAITS.map(x => ({ ...x, type: '固有' })),
+            ...PK_GENERAL_TRAITS.map(x => ({ ...x, type: x.cat === '個性' ? '個性' : '汎用' }))
+          ];
+          const traits = (Array.isArray(c.tr) ? c.tr : []).map(n => {
+            const t = allTraits.find(x => x.name === String(n));
+            return t ? { name: t.name, type: t.type, effect: t.effect, holder: t.holder || t.cat || '汎用', reason: t.note || '' } : null;
+          }).filter(Boolean).slice(0, 3);
+          const lea = Number(c.l) || 60, val = Number(c.vl) || 60, int = Number(c.i) || 60, pol = Number(c.p) || 60;
+          const total = lea + val + int + pol;
+          const rank = Number(c.r) || 20, rankTotal = Number(c.rt) || 43;
+          const tac = findBy(PK_TACTICS, c.tc) || PK_TACTICS[0];
+          const karo = findBy(PK_KARO_TRAITS, c.kr) || PK_KARO_TRAITS[0];
+          const bugyo = findBy(PK_BUGYO_TRAITS, c.bg) || PK_BUGYO_TRAITS[0];
+          const mk = (name, fb) => ({ name: String(name || fb).slice(0, 20), reason: '共有コードより登録' });
+          return {
+            name: c.n,
+            title: c.t || '乱世の客将',
+            rank, rankTotal,
+            height: Number(c.h) || 170,
+            weight: Math.min(160, Math.max(0, Number(c.w) || 0)),
+            toeic: Math.min(990, Math.max(0, Number(c.te) || 0)),
+            ideologyChoice: ['革新', '中道', '保守'].includes(c.ic) ? c.ic : 'auto',
+            religionChoice: ['基督教', '一向宗', '仏教', '信仰なし'].includes(c.rc) ? c.rc : 'auto',
+            favOfficer: c.fv || '',
+            lea, val, int, pol, total,
+            aiLevel: ['S', 'A', 'B', 'C', 'D'].includes(c.al) ? c.al : getAiLevel(total, rank / Math.max(1, rankTotal)),
+            status: mk(c.st, '武士'),
+            ideology: mk(c.id, '中道'),
+            religion: mk(c.rl, '信仰なし'),
+            clan: Array.isArray(c.cl) ? { name: String(c.cl[0] || '織田家').slice(0, 40), role: String(c.cl[1] || '客将').slice(0, 40), reason: '共有コードより登録' } : { name: '織田家', role: '客将', reason: '共有コードより登録' },
+            tactic: { ...tac, reason: tac.note || '' },
+            traits,
+            karo: { ...karo, reason: '共有コードより登録' },
+            bugyo: { ...bugyo, reason: '共有コードより登録' },
+            breakdown: '友達の共有コードから取り込み',
+            comment: '（共有コードで取り込んだ武将です。四能力・戦法・特性・仕官先を表示しています）',
+            importedAt: Date.now(),
+            updatedAt: Date.now()
+          };
+        }
         const lea = Number(c.l) || 60;
         const val = Number(c.vl) || 60;
         const int = Number(c.i) || 60;
