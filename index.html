@@ -1291,8 +1291,12 @@
         if (pt.throwDist >= 28) { ptBoost += 3; }
         if (pt.situp >= 32) { ptBoost += 2; }
         // 新体力テストは補助指標：影響を約4割に圧縮（加点上限+6／減点下限-3／上限緩和は最大+3）
-        ptBoost = Math.min(6, Math.max(-3, Math.round(ptBoost * 0.4)));
-        ptCapBonus = Math.min(3, Math.round(ptCapBonus * 0.4));
+        // 部活経験がない場合は体力テスト単独では武勇を稼げないよう、さらに圧縮（加点上限+3・上限緩和なし）
+        const hasClub = formData.sports === 'club_regular' || formData.sports === 'club_ace';
+        ptBoost = hasClub
+          ? Math.min(6, Math.max(-3, Math.round(ptBoost * 0.4)))
+          : Math.min(3, Math.max(-3, Math.round(ptBoost * 0.2)));
+        ptCapBonus = hasClub ? Math.min(3, Math.round(ptCapBonus * 0.4)) : 0;
       }
 
       // 身長補正（小柄は純パワーわずかに調整する代わりに俊敏タグ加算済）
