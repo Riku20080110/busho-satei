@@ -1607,10 +1607,12 @@
       const chosenTraits = [];
       const usedMainTags = new Set();
       // 固有（金）特性の枠数：通常1枠、総合能力が非常に高い場合のみ2枠
-      const maxUnique = total >= 340 ? 2 : 1;
+      // 特性の枠数：本編では信玄級（総合約380）でも3つ。普通の武将は1〜2つ
+      const traitSlots = total >= 350 ? 3 : total >= 290 ? 2 : 1;
+      const maxUnique = traitSlots >= 3 ? 2 : 1;
       const uniqueCount = () => chosenTraits.filter(x => x._type === '固有').length;
       for (const cand of scoredTraits) {
-        if (chosenTraits.length >= 3) break;
+        if (chosenTraits.length >= traitSlots) break;
         if (cand.item._type === '固有' && uniqueCount() >= maxUnique) continue;
         const primaryTag = (cand.item.tags && cand.item.tags[0]) || '';
         // 3枠が全く同じ方向性に偏りすぎるのを防止（多様性確保）
@@ -1622,7 +1624,7 @@
       }
       // 念のため3枠未満ならスコア順で補完
       for (const cand of scoredTraits) {
-        if (chosenTraits.length >= 3) break;
+        if (chosenTraits.length >= traitSlots) break;
         if (cand.item._type === '固有' && uniqueCount() >= maxUnique) continue;
         if (!chosenTraits.some(x => x.name === cand.item.name)) chosenTraits.push(cand.item);
       }
