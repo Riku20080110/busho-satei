@@ -274,8 +274,9 @@
                   <select id="polCert" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-2.5 py-2 text-xs text-white">
                     <option value="none">特になし・未受験</option>
                     <option value="basic">標準資格あり（英検準2/漢検2/簿記3/ITパス等）</option>
-                    <option value="advanced">上位資格あり（TOEIC600+/英検2級+/基本情報等）</option>
+                    <option value="advanced">上位資格あり（英検2級+/基本情報等）</option>
                   </select>
+                  <input type="number" id="inputToeic" min="10" max="990" step="5" placeholder="TOEIC点数（任意・点数で政務が変わる）" class="mt-1.5 w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-2.5 py-2 text-xs text-white" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-300 mb-1">事務・構築・調整役割</label>
@@ -1057,7 +1058,7 @@
         comment: '【第一段：生い立ちと武名】\n幼少より水泳八年をはじめ野球・サッカー・バドミントンと諸芸を修め、握力50kgの剛腕と柔軟な体躯を築き上げた文武両道の若武者。電装班長として自ら最前線で手を動かし、現場のトラブルを即座に解決する行動力で周囲の信頼を集めた。\n\n【第二段：戦術眼と仕組み化】\n謀略やハッタリを好まず、TOEIC655点の語学力と論理的分析、さらに東北大編入のために自らアプリを開発する「革新」の設計力で難局を突破する。戦場では固有戦法『随変流』と『西国無双』の相乗効果で正面から敵陣を打ち砕き、内政では『築城名手』の構築眼で組織の弱点を補完する。\n\n【第三段：乱世での評価】\n立花家の先鋒エース兼技術奉行として登用されれば、攻守の要として乱世に確かな武名を刻む精鋭である。',
         inputs: {
           sports: 'club_regular', role: 'vanguard', ldrRoleRank: 'sub_lead', ldrTeamSize: 'squad',
-          polDiscipline: 'normal', polCert: 'advanced', polDuty: 'builder',
+          polDiscipline: 'normal', polCert: 'none', toeic: 655, polDuty: 'builder',
           ptGrade: 'none', ptGrip: '50', ptSprint: '', ptShuttle: '', ptJump: '', ptSideStep: '', ptThrow: '', ptSitup: '',
           bio: '水泳を2歳から8年、野球2年、サッカー3年、バドミントン1年半。部活の電装班班長を務めた。好きな武将は立花宗茂。握力50kg。東北大学への編入を目指している。TOEIC655点。編入のためにアプリを自作した。',
           answers: [2, 2, 2, 4, 2, 5, 4, 5, 5, 4, 2, 4, 2, 4, 2, 4]
@@ -1188,6 +1189,8 @@
       else if (data.polDiscipline === 'chaotic') { addTag('eccentric', 18); addTag('innovator', 6); }
       else if (data.polDiscipline === 'last_minute') { addTag('reversal', 8); addTag('eccentric', 8); }
 
+      if (data.toeic >= 800) { addTag('admin', 8); addTag('genius', 5); }
+      else if (data.toeic >= 600) { addTag('admin', 5); }
       if (data.polCert === 'advanced') { addTag('admin', 12); addTag('genius', 8); }
       else if (data.polCert === 'basic') { addTag('admin', 6); }
 
@@ -1388,7 +1391,9 @@
         last_minute: { bonus: -5, cap: 78, label: 'ギリギリ型' },
         chaotic:     { bonus: -12, cap: 70, label: '計画皆無型' }
       };
-      const certBonus = { none: 0, basic: 3, advanced: 6 }[formData.polCert] || 0;
+      const toeicScore = Number(formData.toeic) || 0;
+      const toeicBonus = toeicScore >= 900 ? 9 : toeicScore >= 800 ? 7 : toeicScore >= 700 ? 5 : toeicScore >= 600 ? 4 : toeicScore >= 500 ? 2 : toeicScore >= 400 ? 1 : 0;
+      const certBonus = Math.max({ none: 0, basic: 3, advanced: 6 }[formData.polCert] || 0, toeicBonus);
       const dutyBonus = { none: 0, builder: 5, clerk: 6, mediator: 4 }[formData.polDuty] || 0;
       const ds = discMap[formData.polDiscipline] || discMap.normal;
       const polRankBonus = pct <= 0.15 ? 4 : pct <= 0.35 ? 2 : 0;
@@ -1437,6 +1442,7 @@
         rankTotal: formData.rankTotal,
         height: formData.height,
         weight: formData.weight || 0,
+        toeic: formData.toeic || 0,
         favOfficer: (formData.favOfficer || '').trim(),
         lea, val, int, pol, total, aiLevel,
         status: identity.status,
@@ -2108,6 +2114,7 @@
         rt: officer.rankTotal || 43,
         h: officer.height || 170,
         w: officer.weight || 0,
+        te: officer.toeic || 0,
         fv: officer.favOfficer || '',
         l: officer.lea,
         vl: officer.val,
@@ -2167,6 +2174,7 @@
           rankTotal,
           height: Number(c.h) || 170,
           weight: Math.min(160, Math.max(0, Number(c.w) || 0)),
+          toeic: Math.min(990, Math.max(0, Number(c.te) || 0)),
           favOfficer: c.fv || '',
           lea, val, int, pol, total,
           aiLevel: c.al || getAiLevel(total, rank / Math.max(1, rankTotal)),
@@ -2554,6 +2562,7 @@
       setVal('inputRankTotal', o.rankTotal || 43);
       setVal('inputHeight', o.height || 170);
       setVal('inputWeight', o.weight || '');
+      setVal('inputToeic', o.toeic || (inp && inp.toeic) || '');
       setVal(['inputFavOfficer', 'favOfficer'], o.favOfficer || '');
       setVal('inputSports', inp.sports || 'none');
       setVal('inputRole', inp.role || 'balanced');
@@ -2973,6 +2982,7 @@
             rank,
             rankTotal,
             height,
+            toeic: (() => { const t = Number(getEl('inputToeic')?.value); return t >= 10 && t <= 990 ? t : 0; })(),
             weight: (() => { const w = Number(getEl('inputWeight')?.value); return w >= 30 && w <= 160 ? w : 0; })(),
             favOfficer: (getEl('inputFavOfficer', 'favOfficer')?.value || '').trim(),
             sports: getEl('inputSports')?.value || 'none',
