@@ -222,6 +222,27 @@
               </label>
               <input type="text" id="inputFavOfficer" placeholder="例：立花宗茂 / 真田昌幸 / 黒田官兵衛" class="w-full rounded-lg bg-slate-900/90 border border-amber-500/40 focus:border-amber-400 focus:outline-none px-3 py-2 text-xs sm:text-sm text-white" />
             </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-amber-300 mb-1">思想 <span class="text-[10px] text-slate-400 font-normal">（任意）</span></label>
+                <select id="inputIdeology" class="w-full rounded-lg bg-slate-900/90 border border-amber-500/40 focus:border-amber-400 focus:outline-none px-2.5 py-2 text-xs text-white">
+                  <option value="auto">おまかせ（AI判定）</option>
+                  <option value="革新">革新</option>
+                  <option value="中道">中道</option>
+                  <option value="保守">保守</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-300 mb-1">信仰 <span class="text-[10px] text-slate-400 font-normal">（任意）</span></label>
+                <select id="inputReligion" class="w-full rounded-lg bg-slate-900/90 border border-amber-500/40 focus:border-amber-400 focus:outline-none px-2.5 py-2 text-xs text-white">
+                  <option value="auto">おまかせ（AI判定）</option>
+                  <option value="基督教">基督教</option>
+                  <option value="一向宗">一向宗</option>
+                  <option value="仏教">仏教</option>
+                  <option value="信仰なし">信仰なし</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1443,6 +1464,8 @@
         height: formData.height,
         weight: formData.weight || 0,
         toeic: formData.toeic || 0,
+        ideologyChoice: formData.ideologyChoice || 'auto',
+        religionChoice: formData.religionChoice || 'auto',
         favOfficer: (formData.favOfficer || '').trim(),
         lea, val, int, pol, total, aiLevel,
         status: identity.status,
@@ -1535,6 +1558,12 @@
       } else {
         religion = { name: '信仰なし', reason: '神仏や権威に盲従せず、自身の頭脳・腕力・客観データのみを信じ抜く徹底した戦国リアリスト。' };
       }
+
+      // 本人が選んだ場合はそちらを優先
+      const ideoReasons = { '革新': '自ら「革新」の道を選び、既存の慣習にとらわれず新しい仕組みと変革で道を切り拓く志を掲げる。', '中道': '自ら「中道」を選び、理想と現実のバランスを取りながら状況に応じて柔軟に舵を切る。', '保守': '自ら「保守」を選び、積み上げた実績と規律を重んじて確実な王道を歩む。' };
+      const religReasons = { '基督教': '自ら「基督教」を選び、南蛮の知識と国際的視野で時代の先を見据える。', '一向宗': '自ら「一向宗」を選び、信念と仲間の結束を何より重んじる。', '仏教': '自ら「仏教」を選び、義と道理、精神の鍛錬を拠り所とする。', '信仰なし': '自ら「信仰なし」を選び、己の頭脳と腕と客観的な事実のみを信じ抜く。' };
+      if (ideoReasons[formData.ideologyChoice]) ideology = { name: formData.ideologyChoice, reason: ideoReasons[formData.ideologyChoice], chosen: true };
+      if (religReasons[formData.religionChoice]) religion = { name: formData.religionChoice, reason: religReasons[formData.religionChoice], chosen: true };
 
       return { status: { name: statusScores[0].name, reason: statusScores[0].reason }, ideology, religion };
     }
@@ -2115,6 +2144,8 @@
         h: officer.height || 170,
         w: officer.weight || 0,
         te: officer.toeic || 0,
+        ic: officer.ideologyChoice || 'auto',
+        rc: officer.religionChoice || 'auto',
         fv: officer.favOfficer || '',
         l: officer.lea,
         vl: officer.val,
@@ -2175,6 +2206,8 @@
           height: Number(c.h) || 170,
           weight: Math.min(160, Math.max(0, Number(c.w) || 0)),
           toeic: Math.min(990, Math.max(0, Number(c.te) || 0)),
+          ideologyChoice: ['革新', '中道', '保守'].includes(c.ic) ? c.ic : 'auto',
+          religionChoice: ['基督教', '一向宗', '仏教', '信仰なし'].includes(c.rc) ? c.rc : 'auto',
           favOfficer: c.fv || '',
           lea, val, int, pol, total,
           aiLevel: c.al || getAiLevel(total, rank / Math.max(1, rankTotal)),
@@ -2562,6 +2595,8 @@
       setVal('inputRankTotal', o.rankTotal || 43);
       setVal('inputHeight', o.height || 170);
       setVal('inputWeight', o.weight || '');
+      setVal('inputIdeology', o.ideologyChoice || 'auto');
+      setVal('inputReligion', o.religionChoice || 'auto');
       setVal('inputToeic', o.toeic || (inp && inp.toeic) || '');
       setVal(['inputFavOfficer', 'favOfficer'], o.favOfficer || '');
       setVal('inputSports', inp.sports || 'none');
@@ -2982,6 +3017,8 @@
             rank,
             rankTotal,
             height,
+            ideologyChoice: getEl('inputIdeology')?.value || 'auto',
+            religionChoice: getEl('inputReligion')?.value || 'auto',
             toeic: (() => { const t = Number(getEl('inputToeic')?.value); return t >= 10 && t <= 990 ? t : 0; })(),
             weight: (() => { const w = Number(getEl('inputWeight')?.value); return w >= 30 && w <= 160 ? w : 0; })(),
             favOfficer: (getEl('inputFavOfficer', 'favOfficer')?.value || '').trim(),
