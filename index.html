@@ -1602,18 +1602,24 @@
         ...PK_GENERAL_TRAITS.map(x => ({ ...x, _type: x.cat === '個性' ? '個性' : '汎用' }))
       ];
       const scoredTraits = allTraits.map(tr => {
-        let bonus = tr._type === '固有' ? 4 : 0;
+        let bonus = 0;
         if (formData.height <= 161 && tr.name === '地の利') bonus += 14;
         if (identity.religion.name === '基督教' && (tr.name === '南蛮の知識' || tr.name === '切支丹大名')) bonus += 12;
         if (identity.religion.name === '一向宗' && tr.name === '一向宗門主') bonus += 12;
-        if (total >= 310 && tr._type === '固有') bonus += 5;
-        return { item: tr, score: scoreItem(tr, bonus) };
+        let sc = scoreItem(tr, bonus);
+        // 固有（金）特性は希少：スコアを減衰
+        if (tr._type === '固有') sc = sc * 0.75 - 5;
+        return { item: tr, score: sc };
       }).sort((a, b) => b.score - a.score);
 
       const chosenTraits = [];
       const usedMainTags = new Set();
+      // 固有（金）特性の枠数：通常1枠、総合能力が非常に高い場合のみ2枠
+      const maxUnique = total >= 340 ? 2 : 1;
+      const uniqueCount = () => chosenTraits.filter(x => x._type === '固有').length;
       for (const cand of scoredTraits) {
         if (chosenTraits.length >= 3) break;
+        if (cand.item._type === '固有' && uniqueCount() >= maxUnique) continue;
         const primaryTag = (cand.item.tags && cand.item.tags[0]) || '';
         // 3枠が全く同じ方向性に偏りすぎるのを防止（多様性確保）
         if (chosenTraits.length >= 1 && usedMainTags.has(primaryTag) && cand.score < scoredTraits[0].score * 0.92) {
@@ -1625,6 +1631,7 @@
       // 念のため3枠未満ならスコア順で補完
       for (const cand of scoredTraits) {
         if (chosenTraits.length >= 3) break;
+        if (cand.item._type === '固有' && uniqueCount() >= maxUnique) continue;
         if (!chosenTraits.some(x => x.name === cand.item.name)) chosenTraits.push(cand.item);
       }
 
