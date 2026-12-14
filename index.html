@@ -1383,19 +1383,19 @@
 
       // --- 4. 政務（期限管理・資格・実務役割・順位補正） ---
       const discMap = {
-        strict:      { bonus: 12, cap: 96, label: '鉄壁管理' },
-        normal:      { bonus:  4, cap: 88, label: '標準管理' },
-        last_minute: { bonus: -4, cap: 80, label: 'ギリギリ型' },
-        chaotic:     { bonus: -11, cap: 72, label: '計画皆無型' }
+        strict:      { bonus: 10, cap: 94, label: '鉄壁管理' },
+        normal:      { bonus:  2, cap: 86, label: '標準管理' },
+        last_minute: { bonus: -5, cap: 78, label: 'ギリギリ型' },
+        chaotic:     { bonus: -12, cap: 70, label: '計画皆無型' }
       };
-      const certBonus = { none: 0, basic: 4, advanced: 9 }[formData.polCert] || 0;
-      const dutyBonus = { none: 0, builder: 7, clerk: 8, mediator: 6 }[formData.polDuty] || 0;
+      const certBonus = { none: 0, basic: 3, advanced: 6 }[formData.polCert] || 0;
+      const dutyBonus = { none: 0, builder: 5, clerk: 6, mediator: 4 }[formData.polDuty] || 0;
       const ds = discMap[formData.polDiscipline] || discMap.normal;
-      const polRankBonus = pct <= 0.15 ? 6 : pct <= 0.35 ? 3 : 0;
-      const bioPolBoost = Math.min(7, ((tw.admin || 0) + (tw.architect || 0)) * 0.13);
-      let polRaw = 46 + (qPol - 4) * 1.7 + ds.bonus + certBonus + dutyBonus + polRankBonus + bioPolBoost;
+      const polRankBonus = pct <= 0.15 ? 4 : pct <= 0.35 ? 2 : 0;
+      const bioPolBoost = Math.min(5, ((tw.admin || 0) + (tw.architect || 0)) * 0.13);
+      let polRaw = 42 + (qPol - 4) * 1.4 + ds.bonus + certBonus + dutyBonus + polRankBonus + bioPolBoost;
       if (formData.role === 'admin') polRaw += 3;
-      const polCap = Math.min(97, ds.cap + (certBonus >= 9 ? 3 : 0) + (dutyBonus >= 7 ? 3 : 0));
+      const polCap = Math.min(96, ds.cap + (certBonus >= 6 ? 2 : 0) + (dutyBonus >= 5 ? 2 : 0));
       const pol = clamp(Math.min(polRaw, polCap), 45, 99);
       const polDeltaText = `（${ds.label}${certBonus > 0 ? '・資格加点' : ''}）`;
       notes.push(`政務：${ds.label}`);
