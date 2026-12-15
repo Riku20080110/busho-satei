@@ -1374,7 +1374,8 @@
       else if (data.height >= 179) { addTag('power', 14); addTag('vanguard', 8); }
       if (data.weight > 0) {
         const bmi = data.weight / Math.pow(data.height / 100, 2);
-        if (bmi >= 24 && data.weight >= 70) { addTag('power', 8); addTag('vanguard', 4); }
+        const ptOk = data.pt && ['A', 'B'].includes(data.pt.grade);
+        if (bmi >= 24 && data.weight >= 70 && !(bmi >= 32 && !ptOk && !['club_regular', 'club_ace', 'recreation'].includes(data.sports))) { addTag('power', 8); addTag('vanguard', 4); }
         else if (bmi < 19.5) { addTag('agility', 6); addTag('speed', 4); }
       }
 
@@ -1520,6 +1521,7 @@
       let ptCapBonus = 0;
       let ptSubstitutesClub = false;
       let bulkBonus = 0, bulkCapBonus = 0, bulkLabel = '';
+      let ptStrongFlag = false;
       const ptSummaryParts = [];
       if (hasAnyPt) {
         const gradeBonus = { A: 15, B: 7, C: 1, D: -3, E: -7, none: 0 };
@@ -1555,6 +1557,7 @@
         if (formData.weight > 0) {
           const bmiB = formData.weight / Math.pow(formData.height / 100, 2);
           const strongPt = ptRaw >= 12 || pt.grade === 'A' || pt.grade === 'B' || pt.grip >= 48 || pt.throwDist >= 28;
+          ptStrongFlag = strongPt;
           if (bmiB >= 25 && formData.weight >= 75 && strongPt) {
             bulkBonus = 2;
             bulkCapBonus = 1;
@@ -1577,11 +1580,18 @@
         const bmi = formData.weight / Math.pow(formData.height / 100, 2);
         const weightEq = formData.weight * ERA_W;
         bmiText = `／体格：${formData.height}cm・${formData.weight}kg→当時換算${Math.round(heightEq)}cm・${Math.round(weightEq)}kg（BMI ${bmi.toFixed(1)}）`;
-        if (bmi >= 27) weightDelta += 1;             // 筋肉量・脂肪量が大きい
-        else if (bmi < 18.5) weightDelta -= 1;       // 当時でも華奢
-        if (weightEq >= 65) weightDelta += 1;        // 現代約79kg〜：当時なら規格外の重量級
+        // 重さが「武」になるのは運動の裏づけがある場合のみ（部活レギュラー以上／体力テスト良好／運動習慣）
+        const bodyBacked = inClub || ptStrongFlag || formData.sports === 'recreation';
+        const poorPt = ['C', 'D', 'E'].includes(pt.grade);
+        if (bmi >= 32 && poorPt) { weightDelta -= 2; bmiText += '／運動の裏づけなき肥満(-2)'; }
+        else if (bmi >= 32 && !bodyBacked) { weightDelta -= 1; bmiText += '／運動の裏づけなき肥満(-1)'; }
+        else if (bodyBacked) {
+          if (bmi >= 27) weightDelta += 1;           // がっしり型
+          if (weightEq >= 65) weightDelta += 1;      // 現代約79kg〜：当時なら規格外の重量級
+        }
+        if (bmi < 18.5) weightDelta -= 1;            // 当時でも華奢
         else if (weightEq <= 44) weightDelta -= 1;   // 現代約54kg以下：当時でも軽量
-        weightDelta = Math.max(-1, Math.min(2, weightDelta));
+        weightDelta = Math.max(-2, Math.min(2, weightDelta));
       }
 
       const bioCombatBoost = Math.min(2, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.06);
