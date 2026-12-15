@@ -1025,7 +1025,7 @@
       { name: '廻船の勧め', kind: '固有・限定', effect: '「廻船式目」発令可能', holder: '蠣崎一族・宗一族・大内一族', statusLink: '海賊', religionLink: '', tags: ['sea', 'merchant', 'negotiation'] },
       { name: '国司の教え', kind: '固有・限定', effect: '「国司の治」発令可能', holder: '北畠一族・三木一族・一条一族', statusLink: '高家', religionLink: '', tags: ['noble', 'creative', 'combat'] },
       { name: '浪岡伝', kind: '固有・限定', effect: '「鎮守将軍の旗」発令可能', holder: '浪岡一族', statusLink: '高家', religionLink: '', tags: ['noble', 'defense'] },
-      { name: '南部伝', kind: '固有・限定', effect: '「満月の威」発令可能', holder: '南部一族', statusLink: '', religionLink: '', tags: ['speed', 'commander', 'stamina'] },
+      { name: '南部伝', kind: '固有・限定', effect: '「満月の威」発令可能', holder: '南部一族', statusLink: '', religionLink: '', tags: ['speed', 'vanguard'] },
       { name: '斎藤伝', kind: '固有・限定', effect: '「一文銭商法」発令可能', holder: '斎藤一族', statusLink: '商人', religionLink: '', tags: ['merchant', 'innovator', 'strategist'] },
       { name: '三好伝', kind: '固有・限定', effect: '「天下人の大権」発令可能', holder: '三好一族', statusLink: '', religionLink: '', tags: ['commander', 'noble', 'creative'] },
       { name: '尼子伝', kind: '固有・限定', effect: '「八国守護の治」発令可能', holder: '尼子一族', statusLink: '', religionLink: '', tags: ['strategist', 'reversal', 'vanguard'] },
@@ -1696,7 +1696,7 @@
         let hsh = 0; const hkey = String(formData.name || '') + '|' + String(item.name || '');
         for (let k = 0; k < hkey.length; k++) hsh = (hsh * 31 + hkey.charCodeAt(k)) >>> 0;
         // 汎用特性・個性は固有よりゆらぎを大きく（0〜14）。固有・戦法は小さめ（0〜5）
-        s += hsh % ((item._type === '汎用' || item._type === '個性' || item.cat) ? 15 : 6);
+        s += hsh % ((item._type === '汎用' || item._type === '個性' || item.cat || item.kind) ? 15 : 6);
         // 武勇伝の中に所持武将名・スキル名がそのまま登場したら大きく加点
         const holderNames = String(item.holder || '').split(/[、,]/).map(x => x.replace(/\(.*\)/, '').trim()).filter(x => x.length >= 2);
         if (bioText && (holderNames.some(h => bioText.includes(h) || (h.length >= 3 && bioText.includes(h.slice(-2)))) || (item.name && item.name.length >= 2 && bioText.includes(item.name)))) s += 25;
