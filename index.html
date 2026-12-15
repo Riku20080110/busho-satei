@@ -152,6 +152,27 @@
               <p class="text-[11px] text-sky-300/85 mt-1">※母数（43人・120人等）も自由に変更可能</p>
             </div>
 
+            <div class="lg:col-span-4">
+              <label class="block text-xs font-bold text-sky-300 mb-1">🎓 知識系の資格（任意・最高のもの）</label>
+              <select id="inputIntCert" class="w-full rounded-lg bg-slate-900/90 border border-sky-500/40 focus:border-sky-400 focus:outline-none px-2.5 py-2 text-xs text-white">
+                <option value="none">なし</option>
+                <option value="basic">基本情報・数検2級・工業系の入門資格など</option>
+                <option value="mid">応用情報・数検準1級・電験3種・技術士補など</option>
+                <option value="high">高度情報・数検1級・技術士・難関国家資格</option>
+              </select>
+            </div>
+            <div class="lg:col-span-4">
+              <label class="block text-xs font-bold text-sky-300 mb-1">🏆 知的コンテスト・発表の最高実績（任意）</label>
+              <select id="inputIntContest" class="w-full rounded-lg bg-slate-900/90 border border-sky-500/40 focus:border-sky-400 focus:outline-none px-2.5 py-2 text-xs text-white">
+                <option value="none">なし</option>
+                <option value="school">校内・地区レベル（発表会・コンテスト出場）</option>
+                <option value="pref">県大会・地方予選通過</option>
+                <option value="region">近畿・地方大会／全国大会出場</option>
+                <option value="national">全国大会入賞・国際大会（高専プロコン・ロボコン等）</option>
+              </select>
+              <p class="text-[11px] text-sky-300/85 mt-1">※数学・情報・ロボコン・研究発表など</p>
+            </div>
+
             <div class="lg:col-span-2">
               <label class="block text-xs font-bold text-slate-300 mb-1">身長（cm）</label>
               <div class="flex items-center gap-1.5">
@@ -1639,11 +1660,22 @@
         rankTierLabel = pct <= 0.08 ? '超上位(8%圏)' : pct <= 0.18 ? '上位精鋭(18%圏)' : pct <= 0.33 ? '上位層(33%圏)' : pct <= 0.55 ? '中堅層' : pct <= 0.78 ? '中下位層' : '下位層';
       }
       const bioIntBoost = Math.min(10, ((tw.genius || 0) + (tw.tech || 0) + (tw.strategist || 0)) * 0.15);
-      let intRaw = 48 + (qInt - 4) * 1.45 + rankBonus + bioIntBoost;
+      // 知識系の資格・知的コンテスト・武勇伝の実績（順位が主、これらは補助：合計最大+6）
+      const intCertB = { none: 0, basic: 1.5, mid: 3, high: 4.5 }[formData.intCert] || 0;
+      const intContestB = { none: 0, school: 0.5, pref: 1.5, region: 3, national: 4.5 }[formData.intContest] || 0;
+      const bioT = String(formData.bio || '');
+      let bioIntAchv = 0; const bioIntNotes = [];
+      if (/基本情報|応用情報|情報処理|数検|数学検定|技術士|電験|電気主任|ITパスポート|簿記|危険物/.test(bioT)) { bioIntAchv += 1.5; bioIntNotes.push('資格'); }
+      if (/コンテスト|オリンピック|プロコン|ロボコン|コンペ|ハッカソン|研究発表|学会|論文|特許/.test(bioT)) { bioIntAchv += 2; bioIntNotes.push('知的実績'); }
+      if (/全国|国際|優勝|最優秀|入賞/.test(bioT) && bioIntNotes.includes('知的実績')) { bioIntAchv += 1.5; bioIntNotes.push('上位成績'); }
+      if (/首席|学年1位|学年一位|成績優秀|表彰/.test(bioT)) { bioIntAchv += 1; bioIntNotes.push('成績表彰'); }
+      if (formData.intCert !== 'none' && formData.intCert || formData.intContest !== 'none' && formData.intContest) bioIntAchv *= 0.5;
+      const intExtra = Math.min(6, intCertB + intContestB + Math.min(3, bioIntAchv));
+      let intRaw = 48 + (qInt - 4) * 1.45 + rankBonus + bioIntBoost + intExtra;
       if (formData.role === 'strategist') intRaw += 3;
-      const int = clamp(Math.max(rankFloor, Math.min(intRaw, rankCap)), 45, 99);
+      const int = clamp(Math.max(rankFloor, Math.min(intRaw, rankCap + Math.min(3, intExtra * 0.6))), 45, 99);
       const pctText = (pct * 100).toFixed(1);
-      const intDeltaText = `（上位${pctText}%・${rankTierLabel}）`;
+      const intDeltaText = `（上位${pctText}%・${rankTierLabel}${intExtra > 0 ? '・資格/実績加点+' + intExtra.toFixed(1) : ''}）`;
       notes.push(`知略：${formData.rank}位/${formData.rankTotal}人中（上位${pctText}%）`);
 
       // --- 4. 政務（期限管理・資格・実務役割・順位補正） ---
@@ -1732,6 +1764,8 @@
           ldrTeamSize: formData.ldrTeamSize,
           polDiscipline: formData.polDiscipline,
           polCert: formData.polCert,
+          intCert: formData.intCert || 'none',
+          intContest: formData.intContest || 'none',
           polDuty: formData.polDuty,
           ptGrade: pt.grade || 'none',
           ptGrip: pt.grip || '',
@@ -2969,6 +3003,8 @@
       setVal(['inputLdrTeamSize', 'ldrTeamSize'], inp.ldrTeamSize || 'solo');
       setVal(['inputPolDiscipline', 'polDiscipline'], inp.polDiscipline || 'normal');
       setVal(['inputPolCert', 'polCert'], inp.polCert || 'none');
+      setVal('inputIntCert', inp.intCert || 'none');
+      setVal('inputIntContest', inp.intContest || 'none');
       setVal(['inputPolDuty', 'polDuty'], inp.polDuty || 'none');
       setVal(['inputPtGrade', 'ptGrade'], inp.ptGrade || 'none');
       setVal(['inputPtGrip', 'ptGrip'], inp.ptGrip || '');
@@ -3551,6 +3587,8 @@
             ldrTeamSize: getEl('inputLdrTeamSize', 'ldrTeamSize')?.value || 'solo',
             polDiscipline: getEl('inputPolDiscipline', 'polDiscipline')?.value || 'normal',
             polCert: getEl('inputPolCert', 'polCert')?.value || 'none',
+            intCert: getEl('inputIntCert')?.value || 'none',
+            intContest: getEl('inputIntContest')?.value || 'none',
             polDuty: getEl('inputPolDuty', 'polDuty')?.value || 'none',
             pt: {
               grade: getEl('inputPtGrade', 'ptGrade')?.value || 'none',
