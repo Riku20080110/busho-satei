@@ -1695,7 +1695,8 @@
         // 同点級のスキルが特定のものに偏らないよう、名前＋スキル名から決まる小さなゆらぎ（0〜5）を加える（同じ入力なら常に同じ結果）
         let hsh = 0; const hkey = String(formData.name || '') + '|' + String(item.name || '');
         for (let k = 0; k < hkey.length; k++) hsh = (hsh * 31 + hkey.charCodeAt(k)) >>> 0;
-        s += hsh % 6;
+        // 汎用特性・個性は固有よりゆらぎを大きく（0〜14）。固有・戦法は小さめ（0〜5）
+        s += hsh % ((item._type === '汎用' || item._type === '個性' || item.cat) ? 15 : 6);
         // 武勇伝の中に所持武将名・スキル名がそのまま登場したら大きく加点
         const holderNames = String(item.holder || '').split(/[、,]/).map(x => x.replace(/\(.*\)/, '').trim()).filter(x => x.length >= 2);
         if (bioText && (holderNames.some(h => bioText.includes(h) || (h.length >= 3 && bioText.includes(h.slice(-2)))) || (item.name && item.name.length >= 2 && bioText.includes(item.name)))) s += 25;
