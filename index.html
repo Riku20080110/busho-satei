@@ -490,6 +490,16 @@
             </div>
           </div>
 
+          <!-- 野心（0〜20） -->
+          <div id="resAmbitionCard" class="mt-3 rounded-xl p-3 bg-slate-900/95 border border-rose-500/40">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-rose-300">🔥 野心（0〜20）</span>
+              <span class="text-xs font-black text-white"><span id="resAmbitionVal">-</span><span class="text-[10px] text-slate-400"> / 20</span>　<span id="resAmbitionLabel" class="text-rose-200"></span></span>
+            </div>
+            <div class="mt-1.5 h-2.5 bg-slate-800 rounded-full overflow-hidden"><div id="resAmbitionBar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-fuchsia-500" style="width:0%;transition:width .6s"></div></div>
+            <p id="resAmbitionNotes" class="text-[10px] text-slate-400 mt-1 leading-relaxed"></p>
+          </div>
+
           <!-- 戦国時代おすすめ仕官先＆役職カード -->
           <div class="mt-3 bg-gradient-to-r from-red-950/60 via-slate-900/95 to-amber-950/50 rounded-xl p-3.5 border border-amber-400/50">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1373,6 +1383,42 @@
     }
 
     // ==================== 四能力客観スコア算出＆総合AI判定 ====================
+    // ==================== 野心（0〜20）判定 ====================
+    function ambitionLabel(v) {
+      return v >= 18 ? '天下人の器' : v >= 15 ? '野心家' : v >= 11 ? '向上心旺盛' : v >= 6 ? '堅実派' : '忠義の士';
+    }
+    function computeAmbition(formData, ctx, identity) {
+      const tw = (ctx && ctx.tagWeights) || {};
+      const bio = String(formData.bio || '');
+      let a = 7;
+      const notes = [];
+      const kw = (bio.match(/天下|野望|野心|のし上|成り上|頂点|トップ|日本一|起業|独立|革命|下剋上|王になる|てっぺん|上を目指|一番になる/g) || []);
+      if (kw.length) { const v = Math.min(6, kw.length * 3); a += v; notes.push(`武勇伝の野望語（${[...new Set(kw)].slice(0, 2).join('・')}）+${v}`); }
+      const loyal = (bio.match(/忠義|忠誠|恩返し|支え|裏方|尽く|義理|仲間のため|縁の下/g) || []);
+      if (loyal.length) { const v = Math.min(4, loyal.length * 2); a -= v; notes.push(`忠義・支える気風 -${v}`); }
+      if (identity && identity.ideology) {
+        if (identity.ideology.name === '革新') { a += 3; notes.push('革新思想 +3'); }
+        else if (identity.ideology.name === '保守') { a -= 2; notes.push('保守思想 -2'); }
+      }
+      const add = (tag, k, cap, label) => { const v = Math.min(cap, (tw[tag] || 0) * k); if (v >= 1) { a += v; notes.push(`${label} +${Math.round(v)}`); } };
+      add('commander', 0.06, 3, '統率欲');
+      add('innovator', 0.05, 2, '革新性');
+      add('reversal', 0.04, 2, '逆境での野心');
+      add('eccentric', 0.04, 2, '型破りな気質');
+      const sub = (tag, k, cap, label) => { const v = Math.min(cap, (tw[tag] || 0) * k); if (v >= 1) { a -= v; notes.push(`${label} -${Math.round(v)}`); } };
+      sub('justice', 0.05, 3, '義理堅さ');
+      sub('buddhism', 0.04, 1.5, '無欲・精神性');
+      if (formData.role === 'commander' || formData.role === 'vanguard') a += 1;
+      if (formData.role === 'admin') a -= 1;
+      const fav = String(formData.favOfficer || '');
+      if (/信長|秀吉|道三|久秀|光秀|政宗|早雲|直家|信玄|元就|家康/.test(fav)) { a += 3; notes.push(`憧れ「${fav}」は野心家系 +3`); }
+      else if (/謙信|兼続|三成|吉継|幸村|宗茂|忠勝|景勝|義弘/.test(fav)) { a -= 2; notes.push(`憧れ「${fav}」は義の人系 -2`); }
+      const pct = (formData.rankTotal ? formData.rank / formData.rankTotal : 0.5);
+      if (pct <= 0.1) { a += 1; notes.push('上位の自負 +1'); }
+      const value = Math.max(0, Math.min(20, Math.round(a)));
+      return { value, label: ambitionLabel(value), notes: notes.slice(0, 5) };
+    }
+
     function computeFullSemanticAssessment(formData) {
       const ctx = extractSemanticContext(formData);
       const ans = formData.answers; // 16個（1〜5）
@@ -1586,6 +1632,7 @@
         religionChoice: formData.religionChoice || 'auto',
         favOfficer: (formData.favOfficer || '').trim(),
         lea, val, int, pol, total, aiLevel,
+        ambition: computeAmbition(formData, ctx, identity),
         status: identity.status,
         ideology: identity.ideology,
         religion: identity.religion,
@@ -2294,6 +2341,7 @@
         h: officer.height || 170,
         w: officer.weight || 0,
         te: officer.toeic || 0,
+        am: officer.ambition && typeof officer.ambition.value === 'number' ? officer.ambition.value : undefined,
         ic: officer.ideologyChoice || 'auto',
         rc: officer.religionChoice || 'auto',
         fv: officer.favOfficer || '',
@@ -2394,6 +2442,7 @@
             ideologyChoice: ['革新', '中道', '保守'].includes(c.ic) ? c.ic : 'auto',
             religionChoice: ['基督教', '一向宗', '仏教', '信仰なし'].includes(c.rc) ? c.rc : 'auto',
             favOfficer: c.fv || '',
+            ambition: (c.am !== undefined && c.am !== null) ? (() => { const v = Math.max(0, Math.min(20, Math.round(Number(c.am) || 0))); return { value: v, label: ambitionLabel(v), notes: [] }; })() : undefined,
             lea, val, int, pol, total,
             aiLevel: ['S', 'A', 'B', 'C', 'D'].includes(c.al) ? c.al : getAiLevel(total, rank / Math.max(1, rankTotal)),
             status: mk(c.st, '武士'),
@@ -2460,11 +2509,12 @@
         `武将名：${officer.name}（${officer.rank}位/${officer.rankTotal || 43}人）`,
         `異名：【${officer.title}】`,
         `統率:${officer.lea} / 武勇:${officer.val} / 知略:${officer.int} / 政務:${officer.pol}（合計:${officer.total} / AI:${officer.aiLevel}）`,
+        officer.ambition && typeof officer.ambition.value === 'number' ? `野心:${officer.ambition.value}/20（${officer.ambition.label}）` : '',
         `戦法：${officer.tactic.name}｜特性：${traitNames}`,
         `▼名鑑サイトURL：`,
         shareUrl,
         code
-      ].join('\n');
+      ].filter(x => x !== '').join('\n');
     }
 
     // ==================== 4軸レーダーチャート描画（Canvas 2D） ====================
@@ -2655,6 +2705,17 @@
       setText('resIdeologyReason', idg.reason);
       setText(['resReligionName', 'resReligion'], rel.name);
       setText('resReligionReason', rel.reason);
+      (function renderAmbition() {
+        const card = document.getElementById('resAmbitionCard');
+        const am = officer.ambition;
+        if (!card) return;
+        if (!am || typeof am.value !== 'number') { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+        document.getElementById('resAmbitionVal').textContent = am.value;
+        document.getElementById('resAmbitionLabel').textContent = am.label || ambitionLabel(am.value);
+        document.getElementById('resAmbitionBar').style.width = (am.value / 20 * 100) + '%';
+        document.getElementById('resAmbitionNotes').textContent = (am.notes && am.notes.length) ? '根拠：' + am.notes.join(' ／ ') : '';
+      })();
       setText(['resClanName', 'resClan'], cl.name);
       setText('resClanRole', cl.role);
       setText('resClanReason', cl.reason);
