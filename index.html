@@ -1448,10 +1448,10 @@
 
       // --- 2. 武勇（運動歴＋任意の新体力テスト＋身長補正） ---
       const sportsMap = {
-        none:         { bonus: -9, cap: 76, label: '文化系・運動部なし' },
-        recreation:   { bonus:  0, cap: 82, label: '運動・筋トレ習慣あり' },
-        club_regular: { bonus:  7, cap: 80, label: '運動部・武道レギュラー' },
-        club_ace:     { bonus: 17, cap: 96, label: '運動部エース・有段級' }
+        none:         { bonus:  0, cap: 74, label: '文化系・運動部なし' },
+        recreation:   { bonus:  6, cap: 78, label: '運動・筋トレ習慣あり' },
+        club_regular: { bonus: 14, cap: 86, label: '運動部・武道レギュラー' },
+        club_ace:     { bonus: 23, cap: 96, label: '運動部エース・有段級' }
       };
       const sp = sportsMap[formData.sports] || sportsMap.none;
       // 部活動の継続年数・最高実績（武勇の主判定）
@@ -1463,10 +1463,10 @@
       };
       const clubResultMap = {
         none:     { bonus: 0,  capBonus: 0, label: '' },
-        school:   { bonus: 2,  capBonus: 0, label: '地区大会' },
-        pref:     { bonus: 6,  capBonus: 1, label: '県大会' },
-        region:   { bonus: 10, capBonus: 3, label: '近畿・地方大会' },
-        national: { bonus: 14, capBonus: 5, label: '全国大会' }
+        school:   { bonus: 1,  capBonus: 0, label: '地区大会' },
+        pref:     { bonus: 3,  capBonus: 1, label: '県大会' },
+        region:   { bonus: 6,  capBonus: 2, label: '近畿・地方大会' },
+        national: { bonus: 9,  capBonus: 3, label: '全国大会' }
       };
       const cy = clubYearsMap[formData.clubYears] || clubYearsMap.none;
       const cr = clubResultMap[formData.clubResult] || clubResultMap.none;
@@ -1502,11 +1502,11 @@
         //  ・部活なし：部活の代わりとして判定（満点で「運動部レギュラー」相当の土台まで）
         const ptRaw = ptBoost;
         if (formData.sports === 'club_regular' || formData.sports === 'club_ace') {
-          ptBoost = Math.min(7, Math.max(-3, Math.round(ptRaw * 0.45)));
-          ptCapBonus = Math.min(3, Math.round(ptCapBonus * 0.4));
+          ptBoost = Math.min(4, Math.max(-3, Math.round(ptRaw * 0.35)));
+          ptCapBonus = Math.min(2, Math.round(ptCapBonus * 0.3));
         } else {
           ptSubstitutesClub = true;
-          ptBoost = Math.min(10 - sp.bonus, Math.max(-3, Math.round(ptRaw * 0.5)));
+          ptBoost = Math.min(Math.max(0, 14 - sp.bonus), Math.max(-3, Math.round(ptRaw * 0.5)));
           ptCapBonus = Math.max(0, Math.round(ptBoost * 0.5));
         }
         // 巨漢の剛力：BMIが高く体重もある人が、新体力テストで良い結果を出している場合は追加で強くする
@@ -1514,8 +1514,8 @@
           const bmiB = formData.weight / Math.pow(formData.height / 100, 2);
           const strongPt = ptRaw >= 12 || pt.grade === 'A' || pt.grade === 'B' || pt.grip >= 48 || pt.throwDist >= 28;
           if (bmiB >= 25 && formData.weight >= 75 && strongPt) {
-            bulkBonus = Math.min(4, Math.max(2, Math.round(ptRaw * 0.12)));
-            bulkCapBonus = 3;
+            bulkBonus = 2;
+            bulkCapBonus = 1;
             bulkLabel = '／巨漢の剛力（高BMI×体力テスト良好）';
           }
         }
@@ -1523,24 +1523,36 @@
 
       // 身長補正（小柄は純パワーわずかに調整する代わりに俊敏タグ加算済）
       let heightDelta = 0;
-      if (formData.height <= 161) heightDelta = -3;
-      else if (formData.height >= 180) heightDelta = 2;
+      if (formData.height <= 161) heightDelta = -2;
+      else if (formData.height >= 180) heightDelta = 1;
       // 体重（任意）：BMIによる体格補正（がっしり型は+、極端な細身は-）
       let weightDelta = 0, bmiText = '';
       if (formData.weight > 0) {
         const bmi = formData.weight / Math.pow(formData.height / 100, 2);
         bmiText = `／体格：${formData.height}cm・${formData.weight}kg（BMI ${bmi.toFixed(1)}）`;
-        if (bmi >= 27) weightDelta = 2;
-        else if (bmi >= 23) weightDelta = 1;
-        else if (bmi < 18.5) weightDelta = -2;
+        if (bmi >= 27) weightDelta = 1;
+        else if (bmi < 18.5) weightDelta = -1;
       }
 
-      const bioCombatBoost = Math.min(4, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.12);
-      let valRaw = 47 + (qVal - 4) * 1.3 + sp.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + weightDelta + bulkBonus + bioCombatBoost;
-      if (formData.role === 'vanguard') valRaw += 3;
-      const valCap = Math.min(99, sp.cap + cr.capBonus + Math.min(4, ptCapBonus + bulkCapBonus + (bioCombatBoost >= 3 ? 1 : 0)));
+      const bioCombatBoost = Math.min(2, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.06);
+      // 武勇伝（自由記述）に書かれた実績を直接反映：段位・大会成績・武道競技名（フォームで大会成績を選択済みなら半減）
+      const bioText2 = String(formData.bio || '');
+      let bioAchv = 0; const bioAchvNotes = [];
+      const dan = bioText2.match(/(二|三|四|五|六|七|八)段|初段|有段/);
+      if (dan) { const v = /二|三|四|五|六|七|八/.test(dan[0]) ? 4 : 3; bioAchv += v; bioAchvNotes.push(`${dan[0]}`); }
+      if (/全国/.test(bioText2)) { bioAchv += 3; bioAchvNotes.push('全国'); }
+      else if (/近畿|関西|地方大会|ブロック|インターハイ|高専大会|高専体育大会/.test(bioText2)) { bioAchv += 2; bioAchvNotes.push('広域大会'); }
+      else if (/県大会|県(で|の)?(優勝|準優勝|ベスト)/.test(bioText2)) { bioAchv += 1.5; bioAchvNotes.push('県大会'); }
+      if (/優勝|日本一|1位|一位|金メダル/.test(bioText2) && !/準優勝/.test(bioText2)) { bioAchv += 2; bioAchvNotes.push('優勝'); }
+      else if (/準優勝|ベスト[48]|入賞/.test(bioText2)) { bioAchv += 1; bioAchvNotes.push('入賞'); }
+      if (/剣道|柔道|空手|ボクシング|レスリング|相撲|弓道|フェンシング|アーチェリー|格闘|ラグビー|アメフト|アメリカンフットボール/.test(bioText2)) { bioAchv += 1.5; bioAchvNotes.push('武道・対人競技'); }
+      if (formData.clubResult && formData.clubResult !== 'none') bioAchv *= 0.5;
+      bioAchv = Math.min(6, bioAchv);
+      let valRaw = 38 + (qVal - 4) * 1.1 + sp.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + weightDelta + bulkBonus + bioCombatBoost + bioAchv;
+      if (formData.role === 'vanguard') valRaw += 2;
+      const valCap = Math.min(99, sp.cap + cr.capBonus + Math.min(3, ptCapBonus + bulkCapBonus) + (bioAchv >= 4 ? 2 : 0));
       const val = clamp(Math.min(valRaw, valCap), 45, 99);
-      const valDeltaText = `（部活動：${clubParts.join('・') || '運動歴なし'}${bmiText}${bulkLabel}${hasAnyPt ? (ptSubstitutesClub ? '／新体力テストを部活代わりに判定：' : '／体力テスト補助：') + (ptSummaryParts.slice(0, 2).join('・') || '入力済') : ''}）`;
+      const valDeltaText = `（部活動：${clubParts.join('・') || '運動歴なし'}${bioAchvNotes.length ? '／武勇伝の実績：' + bioAchvNotes.join('・') : ''}${bmiText}${bulkLabel}${hasAnyPt ? (ptSubstitutesClub ? '／新体力テストを部活代わりに判定：' : '／体力テスト補助：') + (ptSummaryParts.slice(0, 2).join('・') || '入力済') : ''}）`;
       notes.push(`武勇：${clubParts.join('・') || sp.label}${hasAnyPt ? (ptSubstitutesClub ? '（新体力テストを部活代わりに判定）' : '（新体力テストは補助）') : ''}`);
 
       // --- 3. 知略（順位÷母数のパーセンタイルを最重視・自己申告インフレ抑制） ---
