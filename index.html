@@ -1620,18 +1620,23 @@
       let rankBonus = 0, rankCap = 82, rankFloor = 48, rankTierLabel = '';
       if (formData.rank === 1) {
         rankBonus = 24; rankCap = 98; rankFloor = 84; rankTierLabel = '首席1位';
-      } else if (pct <= 0.08) {
-        rankBonus = 20; rankCap = 95; rankFloor = 80; rankTierLabel = '超上位(8%圏)';
-      } else if (pct <= 0.18) {
-        rankBonus = 15; rankCap = 92; rankFloor = 75; rankTierLabel = '上位精鋭(18%圏)';
-      } else if (pct <= 0.33) {
-        rankBonus = 10; rankCap = 88; rankFloor = 70; rankTierLabel = '上位層(33%圏)';
-      } else if (pct <= 0.55) {
-        rankBonus = 4; rankCap = 83; rankFloor = 60; rankTierLabel = '中堅層';
-      } else if (pct <= 0.78) {
-        rankBonus = -2; rankCap = 78; rankFloor = 52; rankTierLabel = '中下位層';
       } else {
-        rankBonus = -7; rankCap = 74; rankFloor = 45; rankTierLabel = '下位層';
+        // 順位の百分位を各階層の中央値で結んだ連続曲線（階層の境目での段差をなくす）
+        const anchors = [
+          [0.04, 20, 95, 80], [0.13, 15, 92, 75], [0.255, 10, 88, 70],
+          [0.44, 4, 83, 60], [0.665, -2, 78, 52], [0.89, -7, 74, 45]
+        ];
+        const lerp = (i) => {
+          if (pct <= anchors[0][0]) return anchors[0][i];
+          if (pct >= anchors[anchors.length - 1][0]) return anchors[anchors.length - 1][i];
+          for (let k = 0; k < anchors.length - 1; k++) {
+            const [x0] = anchors[k], [x1] = anchors[k + 1];
+            if (pct >= x0 && pct <= x1) { const t = (pct - x0) / (x1 - x0); return anchors[k][i] + (anchors[k + 1][i] - anchors[k][i]) * t; }
+          }
+          return anchors[anchors.length - 1][i];
+        };
+        rankBonus = lerp(1); rankCap = lerp(2); rankFloor = lerp(3);
+        rankTierLabel = pct <= 0.08 ? '超上位(8%圏)' : pct <= 0.18 ? '上位精鋭(18%圏)' : pct <= 0.33 ? '上位層(33%圏)' : pct <= 0.55 ? '中堅層' : pct <= 0.78 ? '中下位層' : '下位層';
       }
       const bioIntBoost = Math.min(10, ((tw.genius || 0) + (tw.tech || 0) + (tw.strategist || 0)) * 0.15);
       let intRaw = 48 + (qInt - 4) * 1.45 + rankBonus + bioIntBoost;
