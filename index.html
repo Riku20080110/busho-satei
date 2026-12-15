@@ -929,12 +929,12 @@
       {"name": "馬術", "cat": "合戦汎用", "effect": "自部隊の騎馬Lvが上昇", "rank": "城主以上", "note": "LVと同値（+1〜+5） / 「竜騎兵」「騎馬大将」と重複する", "tags": ["tech", "speed"]},
       {"name": "砲術", "cat": "合戦汎用", "effect": "自部隊の鉄砲Lvが上昇", "rank": "城主以上", "note": "LVと同値（+1〜+5） / 「竜騎兵」「遠当て」と重複する", "tags": ["tech", "speed"]},
       {"name": "竜騎兵", "cat": "合戦汎用", "effect": "自部隊の騎馬Lv・鉄砲Lvが上昇", "rank": "城主以上", "note": "LVと同値（+1〜+5） / 「馬術」「砲術」「登り竜」と重複する", "tags": ["speed", "tech", "innovator"]},
-      {"name": "一所懸命", "cat": "内政汎用", "effect": "同一城の郡の集落掌握速度が上昇", "rank": "側近以外発動", "note": "LV1: +10% / LV2: +12% / LV3: +15% / LV4: +20% / LV5: +30%", "tags": ["stamina", "admin", "balanced"]},
-      {"name": "盛名", "cat": "内政汎用", "effect": "城主時配下の忠誠が増加", "rank": "城主以上発動", "note": "忠誠+2 / 「人たらし」「御旗盾無」と重複しない / 効果範囲は自分の城のみ", "tags": ["commander", "negotiation"]},
-      {"name": "作事", "cat": "内政汎用", "effect": "城下施設の建設効率上昇", "rank": "全身分で発動", "note": "LV1: +15% / LV2: +20% / LV3: +25% / LV4: +30% / LV5: +50% ※城下方針での建設時にも", "tags": ["architect", "tech", "admin"]},
+      {"name": "一所懸命", "cat": "内政汎用", "effect": "同一城の郡の集落掌握速度が上昇", "rank": "側近以外発動", "note": "LV1: +10% / LV2: +12% / LV3: +15% / LV4: +20% / LV5: +30%", "tags": ["justice", "courage"]},
+      {"name": "盛名", "cat": "内政汎用", "effect": "城主時配下の忠誠が増加", "rank": "城主以上発動", "note": "忠誠+2 / 「人たらし」「御旗盾無」と重複しない / 効果範囲は自分の城のみ", "tags": ["commander", "noble"]},
+      {"name": "作事", "cat": "内政汎用", "effect": "城下施設の建設効率上昇", "rank": "全身分で発動", "note": "LV1: +15% / LV2: +20% / LV3: +25% / LV4: +30% / LV5: +50% ※城下方針での建設時にも", "tags": ["architect", "tech"]},
       {"name": "防災", "cat": "内政汎用", "effect": "同一域に属する全ての郡で災害回避率上昇", "rank": "側近以外発動", "note": "LV1: +15% / LV2: +25% / LV3: +40% / LV4: +60% / LV5: +80%", "tags": ["admin", "architect"]},
-      {"name": "能弁", "cat": "内政汎用", "effect": "外交取次時の信用上昇量増加", "rank": "全身分で発動", "note": "威信が「拮抗」かつ姿勢が「友好」でLvと同値増加 / 軍団長には外交権が無いため直轄地のみ有効", "tags": ["negotiation", "commander"]},
-      {"name": "修繕", "cat": "内政汎用", "effect": "所属城の耐久自然回復量上昇", "rank": "側近以外発動", "note": "LV1: +30% / LV2: +50% / LV3: +100% / LV4: +150% / LV5: +250%", "tags": ["defense", "stamina", "admin"]},
+      {"name": "能弁", "cat": "内政汎用", "effect": "外交取次時の信用上昇量増加", "rank": "全身分で発動", "note": "威信が「拮抗」かつ姿勢が「友好」でLvと同値増加 / 軍団長には外交権が無いため直轄地のみ有効", "tags": ["negotiation", "genius"]},
+      {"name": "修繕", "cat": "内政汎用", "effect": "所属城の耐久自然回復量上昇", "rank": "側近以外発動", "note": "LV1: +30% / LV2: +50% / LV3: +100% / LV4: +150% / LV5: +250%", "tags": ["architect", "defense"]},
       {"name": "人脈", "cat": "内政汎用", "effect": "遠国登用に関する具申が可能", "rank": "大名以外で発動", "note": "具申「遠国登用」可能 / LVが高いと遠国登用で優秀な武将を登用しやすい", "tags": ["negotiation"]},
       {"name": "巧言", "cat": "内政汎用", "effect": "他勢力との交渉に関する具申が可能", "rank": "領主以外発動", "note": "具申「従属取込」可能 / LVが高いと吸収完了までの日数が短縮される（調略「貢物」担当武将に任命可能 ※無印のみ）", "tags": ["negotiation", "stealth"]},
       {"name": "策謀", "cat": "内政汎用", "effect": "特殊な調略具申が可能", "rank": "大名以外で発動", "note": "具申「闇討」「離間計」「土竜攻め」が可能 / LVが高いほど具申成功率増加（PKでは必要期間短縮）", "tags": ["stealth", "strategist"]},
@@ -945,7 +945,7 @@
       {"name": "地の利", "cat": "個性", "effect": "合戦で積極的に要所を襲撃", "rank": "城主以上", "note": "敵部隊がいない要所の制圧に向かい、該当する自主行動時の機動+20", "tags": ["agility", "speed", "stealth"]},
       {"name": "堅陣", "cat": "個性", "effect": "合戦で積極的に要所・退き口を防衛", "rank": "城主以上", "note": "要所・退き口に敵が迫ると守りに行く", "tags": ["defense", "stamina", "balanced"]},
       {"name": "射手", "cat": "個性", "effect": "合戦で積極的に高所から射撃", "rank": "城主以上", "note": "高台付近に敵がいる場合、高台に移動する", "tags": ["precision", "strategist", "tech"]},
-      {"name": "差配", "cat": "個性", "effect": "合戦で積極的に味方部隊を支援", "rank": "城主以上", "note": "体力が減っている部隊と交戦中の敵を攻撃する", "tags": ["commander", "admin"]},
+      {"name": "差配", "cat": "個性", "effect": "合戦で積極的に味方部隊を支援", "rank": "城主以上", "note": "体力が減っている部隊と交戦中の敵を攻撃する", "tags": ["admin", "merchant"]},
     ];
 
     // ==================== 4. 家宰特性（全41種：固有7＋汎用34） ====================
@@ -1692,6 +1692,10 @@
       const scoreItem = (item, extraBonus = 0) => {
         let s = extraBonus;
         (item.tags || []).forEach(t => { s += (bw[t] || 0) * 2.2 + Math.max(0, (tw[t] || 0) - (bw[t] || 0)) * 0.6; });
+        // 同点級のスキルが特定のものに偏らないよう、名前＋スキル名から決まる小さなゆらぎ（0〜5）を加える（同じ入力なら常に同じ結果）
+        let hsh = 0; const hkey = String(formData.name || '') + '|' + String(item.name || '');
+        for (let k = 0; k < hkey.length; k++) hsh = (hsh * 31 + hkey.charCodeAt(k)) >>> 0;
+        s += hsh % 6;
         // 武勇伝の中に所持武将名・スキル名がそのまま登場したら大きく加点
         const holderNames = String(item.holder || '').split(/[、,]/).map(x => x.replace(/\(.*\)/, '').trim()).filter(x => x.length >= 2);
         if (bioText && (holderNames.some(h => bioText.includes(h) || (h.length >= 3 && bioText.includes(h.slice(-2)))) || (item.name && item.name.length >= 2 && bioText.includes(item.name)))) s += 25;
