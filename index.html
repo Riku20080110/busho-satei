@@ -1375,7 +1375,7 @@
       if (data.weight > 0) {
         const bmi = data.weight / Math.pow(data.height / 100, 2);
         const ptOk = data.pt && ['A', 'B'].includes(data.pt.grade);
-        if (bmi >= 24 && data.weight >= 70 && !(bmi >= 32 && !ptOk && !['club_regular', 'club_ace', 'recreation'].includes(data.sports))) { addTag('power', 8); addTag('vanguard', 4); }
+        if (bmi >= 24 && data.weight >= 70 && (ptOk || ['club_regular', 'club_ace', 'recreation'].includes(data.sports))) { addTag('power', 8); addTag('vanguard', 4); }
         else if (bmi < 19.5) { addTag('agility', 6); addTag('speed', 4); }
       }
 
