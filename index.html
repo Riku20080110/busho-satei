@@ -1804,11 +1804,11 @@
       // 4. 奉行特性（全57種から1つ：出自・信仰と強く連動）
       const scoredBugyo = PK_BUGYO_TRAITS.map(b => {
         let bonus = 0;
-        if (b.statusLink && b.statusLink === identity.status.name) bonus += 24;
-        if (b.religionLink && b.religionLink === identity.religion.name) bonus += 22;
-        if (identity.status.name === '軍師' && b.name === '軍師心得') bonus += 6;
-        if (identity.status.name === '剣豪' && b.name === '剣豪心得') bonus += 6;
-        if (identity.status.name === '官吏' && b.name === '官吏心得') bonus += 6;
+        if (b.statusLink && b.statusLink === identity.status.name) bonus += 14;
+        if (b.religionLink && b.religionLink === identity.religion.name) bonus += 12;
+        if (identity.status.name === '軍師' && b.name === '軍師心得') bonus += 3;
+        if (identity.status.name === '剣豪' && b.name === '剣豪心得') bonus += 3;
+        if (identity.status.name === '官吏' && b.name === '官吏心得') bonus += 3;
         return { item: b, score: scoreItem(b, bonus) };
       }).sort((a, b) => b.score - a.score);
       const bestBugyo = scoredBugyo[0].item;
