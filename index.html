@@ -1563,17 +1563,25 @@
         }
       }
 
-      // 身長補正（小柄は純パワーわずかに調整する代わりに俊敏タグ加算済）
+      // 体格補正：現代の平均→戦国期の平均に比率換算して「当時の体格」で評価する
+      //  現代(17〜20歳男子)平均 身長171cm・体重67kg → 戦国期平均 身長157cm・体重55kg
+      const ERA_H = 157 / 171, ERA_W = 55 / 67;
+      const heightEq = formData.height > 0 ? formData.height * ERA_H : 0;
       let heightDelta = 0;
-      if (formData.height <= 161) heightDelta = -2;
-      else if (formData.height >= 180) heightDelta = 1;
-      // 体重（任意）：BMIによる体格補正（がっしり型は+、極端な細身は-）
+      if (heightEq >= 168) heightDelta = 2;        // 現代換算 約183cm〜：当時なら群を抜く巨躯
+      else if (heightEq >= 164) heightDelta = 1;   // 約179cm〜：当時の大男
+      else if (heightEq > 0 && heightEq <= 148) heightDelta = -1; // 約161cm以下：当時でも小柄
       let weightDelta = 0, bmiText = '';
+      if (formData.height > 0) bmiText = `／体格：${formData.height}cm→当時換算${Math.round(heightEq)}cm`;
       if (formData.weight > 0) {
         const bmi = formData.weight / Math.pow(formData.height / 100, 2);
-        bmiText = `／体格：${formData.height}cm・${formData.weight}kg（BMI ${bmi.toFixed(1)}）`;
-        if (bmi >= 27) weightDelta = 1;
-        else if (bmi < 18.5) weightDelta = -1;
+        const weightEq = formData.weight * ERA_W;
+        bmiText = `／体格：${formData.height}cm・${formData.weight}kg→当時換算${Math.round(heightEq)}cm・${Math.round(weightEq)}kg（BMI ${bmi.toFixed(1)}）`;
+        if (bmi >= 27) weightDelta += 1;             // 筋肉量・脂肪量が大きい
+        else if (bmi < 18.5) weightDelta -= 1;       // 当時でも華奢
+        if (weightEq >= 65) weightDelta += 1;        // 現代約79kg〜：当時なら規格外の重量級
+        else if (weightEq <= 44) weightDelta -= 1;   // 現代約54kg以下：当時でも軽量
+        weightDelta = Math.max(-1, Math.min(2, weightDelta));
       }
 
       const bioCombatBoost = Math.min(2, ((tw.combat || 0) + (tw.reversal || 0) + (tw.power || 0)) * 0.06);
