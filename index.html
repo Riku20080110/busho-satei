@@ -1691,15 +1691,20 @@
       // 戦法・特性は武勇伝（自由記述）を最重視：武勇伝由来のタグ×2.2＋その他のタグ×0.6
       const scoreItem = (item, extraBonus = 0) => {
         let s = extraBonus;
-        (item.tags || []).forEach(t => { s += (bw[t] || 0) * 2.2 + Math.max(0, (tw[t] || 0) - (bw[t] || 0)) * 0.6; });
+        // 「〜伝」系の奉行特性は系譜もの：武勇伝（自由記述）を最重視し、他項目の影響は弱め
+        const isDen = !!(item.kind && item.name && /伝$/.test(item.name));
+        const wBio = isDen ? 3.2 : 2.2, wOth = isDen ? 0.25 : 0.6;
+        (item.tags || []).forEach(t => { s += (bw[t] || 0) * wBio + Math.max(0, (tw[t] || 0) - (bw[t] || 0)) * wOth; });
         // 同点級のスキルが特定のものに偏らないよう、名前＋スキル名から決まる小さなゆらぎ（0〜5）を加える（同じ入力なら常に同じ結果）
         let hsh = 0; const hkey = String(formData.name || '') + '|' + String(item.name || '');
         for (let k = 0; k < hkey.length; k++) hsh = (hsh * 31 + hkey.charCodeAt(k)) >>> 0;
         // 汎用特性・個性は固有よりゆらぎを大きく（0〜14）。固有・戦法は小さめ（0〜5）
-        s += hsh % ((item._type === '汎用' || item._type === '個性' || item.cat || item.kind) ? 15 : 6);
+        s += hsh % (isDen ? 9 : (item._type === '汎用' || item._type === '個性' || item.cat || item.kind) ? 15 : 6);
         // 武勇伝の中に所持武将名・スキル名がそのまま登場したら大きく加点
         const holderNames = String(item.holder || '').split(/[、,]/).map(x => x.replace(/\(.*\)/, '').trim()).filter(x => x.length >= 2);
-        if (bioText && (holderNames.some(h => bioText.includes(h) || (h.length >= 3 && bioText.includes(h.slice(-2)))) || (item.name && item.name.length >= 2 && bioText.includes(item.name)))) s += 25;
+        if (bioText && (holderNames.some(h => bioText.includes(h) || (h.length >= 3 && !/(一族|一門|家|衆|軍団)$/.test(h) && bioText.includes(h.slice(-2)))) || (item.name && item.name.length >= 2 && bioText.includes(item.name)))) s += 25;
+        // 「島津伝」等：武勇伝に家名（島津・毛利…）がそのまま出てきたら大きく加点
+        if (isDen && bioText && item.name.length >= 3 && bioText.includes(item.name.slice(0, -1))) s += 25;
         // 好きな武将一致時の軽微ボーナス（+10点：客観実績が真逆なら覆らない絶妙バランス）
         if (matchesFavOfficer(fav, item)) s += 10;
         return s;
