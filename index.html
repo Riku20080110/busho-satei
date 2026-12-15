@@ -172,6 +172,14 @@
               </select>
               <p class="text-[11px] text-sky-300/85 mt-1">※数学・情報・ロボコン・研究発表など</p>
             </div>
+            <div class="lg:col-span-4">
+              <label class="block text-xs font-bold text-sky-300 mb-1">🧩 そのチーム・発表での立ち位置</label>
+              <select id="inputIntRole" class="w-full rounded-lg bg-slate-900/90 border border-sky-500/40 focus:border-sky-400 focus:outline-none px-2.5 py-2 text-xs text-white">
+                <option value="main">主力・中心メンバー（標準）</option>
+                <option value="sub">サポート・補助メンバー</option>
+                <option value="lead">リーダー・代表・設計の責任者</option>
+              </select>
+            </div>
 
             <div class="lg:col-span-2">
               <label class="block text-xs font-bold text-slate-300 mb-1">身長（cm）</label>
@@ -1662,7 +1670,7 @@
       const bioIntBoost = Math.min(10, ((tw.genius || 0) + (tw.tech || 0) + (tw.strategist || 0)) * 0.15);
       // 知識系の資格・知的コンテスト・武勇伝の実績（順位が主、これらは補助：合計最大+6）
       const intCertB = { none: 0, basic: 1.5, mid: 3, high: 4.5 }[formData.intCert] || 0;
-      const intContestB = { none: 0, school: 0.5, pref: 1.5, region: 3, national: 4.5 }[formData.intContest] || 0;
+      const intContestB = ({ none: 0, school: 0.5, pref: 1.5, region: 3, national: 4.5 }[formData.intContest] || 0) * ({ sub: 0.5, main: 1, lead: 1.3 }[formData.intRole] || 1);
       const bioT = String(formData.bio || '');
       let bioIntAchv = 0; const bioIntNotes = [];
       if (/基本情報|応用情報|情報処理|数検|数学検定|技術士|電験|電気主任|ITパスポート|簿記|危険物/.test(bioT)) { bioIntAchv += 1.5; bioIntNotes.push('資格'); }
@@ -1766,6 +1774,7 @@
           polCert: formData.polCert,
           intCert: formData.intCert || 'none',
           intContest: formData.intContest || 'none',
+          intRole: formData.intRole || 'main',
           polDuty: formData.polDuty,
           ptGrade: pt.grade || 'none',
           ptGrip: pt.grip || '',
@@ -3005,6 +3014,7 @@
       setVal(['inputPolCert', 'polCert'], inp.polCert || 'none');
       setVal('inputIntCert', inp.intCert || 'none');
       setVal('inputIntContest', inp.intContest || 'none');
+      setVal('inputIntRole', inp.intRole || 'main');
       setVal(['inputPolDuty', 'polDuty'], inp.polDuty || 'none');
       setVal(['inputPtGrade', 'ptGrade'], inp.ptGrade || 'none');
       setVal(['inputPtGrip', 'ptGrip'], inp.ptGrip || '');
@@ -3589,6 +3599,7 @@
             polCert: getEl('inputPolCert', 'polCert')?.value || 'none',
             intCert: getEl('inputIntCert')?.value || 'none',
             intContest: getEl('inputIntContest')?.value || 'none',
+            intRole: getEl('inputIntRole')?.value || 'main',
             polDuty: getEl('inputPolDuty', 'polDuty')?.value || 'none',
             pt: {
               grade: getEl('inputPtGrade', 'ptGrade')?.value || 'none',
