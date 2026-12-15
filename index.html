@@ -728,6 +728,11 @@
             <select id="battleSelectB" class="w-full rounded-lg bg-slate-950 border border-sky-500/50 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"></select>
           </div>
           <div class="sm:col-span-2">
+            <select id="battleModeSelect" class="w-full mb-1.5 rounded-lg bg-slate-950 border border-amber-500/50 px-2 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none">
+              <option value="battle">⚔️ 野戦（総合力）</option>
+              <option value="duel">🗡️ 一騎討ち（武勇）</option>
+              <option value="wit">📜 知略戦（知略・政務）</option>
+            </select>
             <button type="button" id="runBattleBtn" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-xs sm:text-sm shadow transition">
               ⚔️ 診断・開戦
             </button>
@@ -2998,6 +3003,167 @@
       }
     }
 
+    // ==================== 模擬合戦：ターン制バトル（毎回ちがう展開） ====================
+    let battleRunToken = 0;
+    const BATTLE_MODES = {
+      battle: { label: '野戦', icon: '⚔️', atk: o => o.lea * 0.34 + o.val * 0.34 + o.int * 0.32, def: o => o.lea * 0.6 + o.pol * 0.4 },
+      duel:   { label: '一騎討ち', icon: '🗡️', atk: o => o.val * 0.85 + o.lea * 0.15, def: o => o.val * 0.7 + o.lea * 0.3 },
+      wit:    { label: '知略戦', icon: '📜', atk: o => o.int * 0.75 + o.pol * 0.25, def: o => o.int * 0.5 + o.pol * 0.5 }
+    };
+    function buildBattleScript(a, b, modeKey) {
+      const mode = BATTLE_MODES[modeKey] || BATTLE_MODES.battle;
+      const R = () => Math.random();
+      const MAXHP = 1000;
+      const st = [a, b].map(o => ({
+        o, hp: MAXHP, atk: mode.atk(o), def: mode.def(o), tacCd: 0, rage: 0, mod: 1, used: new Set(), dmgDealt: 0,
+        traits: (o.traits || []).filter(t => t && t.name), tactic: o.tactic || { name: '無名の戦法', stat: '武勇', effect: '' }
+      }));
+      const ev = [];
+      const push = (text, cls, extra) => ev.push({ text, cls: cls || '', hp: [Math.max(0, Math.round(st[0].hp)), Math.max(0, Math.round(st[1].hp))], ...extra });
+      push(`${mode.icon} ${mode.label}、開幕！ ${a.name} 対 ${b.name}`, 'start');
+      // 序盤：先手判定（知略）
+      const firstIdx = (a.int + R() * 14) >= (b.int + R() * 14) ? 0 : 1;
+      push(`🚩 先手は ${st[firstIdx].o.name}！知略${st[firstIdx].o.int}の読みが冴える。`, 'info');
+      let round = 0;
+      while (round < 12 && st[0].hp > 0 && st[1].hp > 0) {
+        round++;
+        push(`—— 第${round}合 ——`, 'round');
+        // ランダムイベント
+        if (R() < 0.22) {
+          const kind = Math.floor(R() * 4);
+          if (kind === 0) { const v = Math.floor(R() * 2); st[1 - v].hp -= 70; push(`🌲 ${st[v].o.name}の伏兵が側面から奇襲！ ${st[1 - v].o.name}に70の損害！`, 'event'); }
+          else if (kind === 1) { st[0].mod *= 0.85; st[1].mod *= 0.85; push(`🌧️ 突然の豪雨！両軍の勢いが鈍る（攻撃力-15%）`, 'event'); }
+          else if (kind === 2) { const v = (st[0].o.int + R() * 30) > (st[1].o.int + R() * 30) ? 0 : 1; st[1 - v].mod *= 0.8; push(`🗣️ ${st[v].o.name}の流言が敵陣を揺さぶる！ ${st[1 - v].o.name}の攻撃力-20%`, 'event'); }
+          else { const v = Math.floor(R() * 2); st[v].hp = Math.min(MAXHP, st[v].hp + 60); push(`🍙 ${st[v].o.name}の陣に兵糧が届く！ 兵力+60`, 'event'); }
+        }
+        const order = firstIdx === 0 ? [0, 1] : [1, 0];
+        for (const i of order) {
+          const me = st[i], foe = st[1 - i];
+          if (me.hp <= 0 || foe.hp <= 0) break;
+          let power = me.atk * me.mod;
+          const notes = [];
+          // 背水の陣
+          if (me.hp < MAXHP * 0.35 && !me.used.has('rage')) { me.used.add('rage'); me.rage = 2; push(`🔥 ${me.o.name}、背水の陣！ 気迫が爆発する（2合の間 攻撃力+35%）`, 'special'); }
+          if (me.rage > 0) { power *= 1.35; me.rage--; }
+          // 戦法
+          let tacticHit = false;
+          if (me.tacCd <= 0 && R() < 0.42) {
+            tacticHit = true; me.tacCd = 2;
+            const tStat = me.tactic.stat === '武勇' ? me.o.val : me.o.int;
+            power *= 1.55 + (tStat - 70) / 250;
+            notes.push(`『${me.tactic.name}』`);
+          } else { me.tacCd--; }
+          // 特性
+          let healed = 0;
+          me.traits.forEach(t => {
+            const uniq = t.type === '固有';
+            if (R() < (uniq ? 0.22 : 0.14)) {
+              if (!uniq && R() < 0.4) { healed += 45; notes.push(`特性『${t.name}』（兵力回復）`); }
+              else { power *= uniq ? 1.3 : 1.12; notes.push(`特性『${t.name}』`); }
+            }
+          });
+          // 会心・空振り
+          const roll = R();
+          let tag = '';
+          if (roll < 0.1) { power *= 1.6; tag = '💥会心の一撃！'; }
+          else if (roll > 0.92) { power *= 0.35; tag = '💨受け流された…'; }
+          const defFactor = 100 / (100 + Math.max(0, foe.def - 55) * 0.7);
+          const dmg = Math.max(8, Math.round(power * 1.7 * (0.65 + R() * 0.7) * defFactor));
+          foe.hp -= dmg; me.dmgDealt += dmg;
+          if (healed) me.hp = Math.min(MAXHP, me.hp + healed);
+          const head = tacticHit ? '⚡' : '⚔️';
+          push(`${head} ${me.o.name}の攻撃！${notes.length ? ' ' + notes.join('＋') + '発動！' : ''} ${tag} ${foe.o.name}に${dmg}の損害！`, tacticHit ? 'tactic' : (tag.includes('会心') ? 'crit' : 'hit'), { side: i, dmg });
+        }
+        st.forEach(x => { x.mod = Math.min(1, x.mod + 0.08); });
+      }
+      const hp0 = Math.max(0, st[0].hp), hp1 = Math.max(0, st[1].hp);
+      let winnerIdx = null;
+      if (Math.abs(hp0 - hp1) >= 30 || hp0 <= 0 || hp1 <= 0) winnerIdx = hp0 > hp1 ? 0 : 1;
+      const margin = winnerIdx === null ? '' : (Math.abs(hp0 - hp1) >= 600 || Math.min(hp0, hp1) <= 0 && Math.abs(hp0 - hp1) >= 500) ? '圧倒的完勝' : Math.abs(hp0 - hp1) >= 250 ? '堂々の勝利' : '紙一重の辛勝';
+      const mvpIdx = st[0].dmgDealt >= st[1].dmgDealt ? 0 : 1;
+      return { events: ev, winnerIdx, margin, hp: [Math.round(hp0), Math.round(hp1)], rounds: round, dealt: [st[0].dmgDealt, st[1].dmgDealt], mvpIdx, modeKey, mode };
+    }
+
+    function playBattle(a, b, modeKey, container) {
+      const token = ++battleRunToken;
+      const script = buildBattleScript(a, b, modeKey);
+      const pct = v => Math.max(0, Math.min(100, v / 10));
+      container.innerHTML = `
+        <div class="rounded-2xl p-3 sm:p-4 bg-gradient-to-b from-slate-950 to-red-950/40 border-2 border-amber-400/50 space-y-3">
+          <div class="flex items-center justify-between text-[11px] font-bold text-amber-300"><span>${script.mode.icon} ${escapeHtml(script.mode.label)}</span><span id="battleRoundLabel">準備中…</span></div>
+          <div class="grid grid-cols-2 gap-3">
+            ${[a, b].map((o, i) => `
+              <div class="rounded-xl p-2.5 bg-slate-900/90 border ${i === 0 ? 'border-red-500/50' : 'border-sky-500/50'}" id="battleCard${i}">
+                <p class="text-[10px] ${i === 0 ? 'text-red-300' : 'text-sky-300'} font-bold">${i === 0 ? '武将A' : '武将B'}</p>
+                <p class="font-serif-jp font-black text-white text-sm sm:text-base truncate">${escapeHtml(o.name)}</p>
+                <p class="text-[10px] text-slate-400">統${escapeHtml(o.lea)} 武${escapeHtml(o.val)} 知${escapeHtml(o.int)} 政${escapeHtml(o.pol)}</p>
+                <div class="mt-1.5 h-3 bg-slate-800 rounded-full overflow-hidden"><div id="battleHp${i}" class="h-full rounded-full ${i === 0 ? 'bg-gradient-to-r from-red-500 to-amber-400' : 'bg-gradient-to-r from-sky-500 to-emerald-400'}" style="width:100%;transition:width .5s"></div></div>
+                <p class="text-[10px] text-slate-300 mt-0.5">兵力 <span id="battleHpNum${i}" class="font-bold text-white">1000</span> / 1000</p>
+              </div>`).join('')}
+          </div>
+          <div id="battleLog" class="max-h-64 overflow-y-auto space-y-1 text-xs"></div>
+          <div id="battleVerdict" class="hidden"></div>
+          <div class="flex gap-2">
+            <button type="button" id="battleSkipBtn" class="flex-1 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200">⏩ 結果までスキップ</button>
+            <button type="button" id="battleAgainBtn" class="flex-1 py-1.5 rounded-lg bg-amber-600/90 text-[11px] font-black text-white">🔁 もう一度戦う（展開が変わる）</button>
+          </div>
+        </div>`;
+      const log = container.querySelector('#battleLog');
+      const colorOf = c => ({ start: 'text-amber-200 font-bold', round: 'text-slate-500 text-[10px] pt-1', info: 'text-slate-300', event: 'text-emerald-300', special: 'text-orange-300 font-bold', tactic: 'text-amber-300 font-bold', crit: 'text-rose-300 font-bold', hit: 'text-slate-200' }[c] || 'text-slate-200');
+      let idx = 0, timer = null;
+      const showEvent = e => {
+        const d = document.createElement('div');
+        d.className = 'px-2 py-1 rounded bg-slate-900/80 border border-slate-800 leading-relaxed ' + colorOf(e.cls);
+        d.textContent = e.text;
+        log.appendChild(d); log.scrollTop = log.scrollHeight;
+        [0, 1].forEach(i => {
+          const bar = container.querySelector('#battleHp' + i), num = container.querySelector('#battleHpNum' + i);
+          if (bar) bar.style.width = pct(e.hp[i]) + '%';
+          if (num) num.textContent = e.hp[i];
+        });
+        if (e.cls === 'round') { const l = container.querySelector('#battleRoundLabel'); if (l) l.textContent = e.text.replace(/—/g, '').trim(); }
+        if (typeof e.side === 'number') {
+          const card = container.querySelector('#battleCard' + (1 - e.side));
+          if (card) { card.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 220 }); }
+        }
+      };
+      const finish = () => {
+        const v = container.querySelector('#battleVerdict');
+        if (!v) return;
+        const w = script.winnerIdx;
+        const winner = w === null ? null : [a, b][w];
+        const mvp = [a, b][script.mvpIdx];
+        const text = winner ? `勝者：${winner.name}（${script.margin}）` : '引き分け（日没につき両軍撤退）';
+        v.classList.remove('hidden');
+        v.innerHTML = `<div class="rounded-xl p-3 text-center bg-gradient-to-r from-red-950/90 via-slate-900 to-amber-950/90 border border-amber-400/60">
+            <p class="text-[10px] font-bold text-amber-300 tracking-widest">🏆 決着 ${escapeHtml(script.rounds)}合</p>
+            <p class="font-serif-jp font-black text-lg sm:text-xl text-white">${escapeHtml(text)}</p>
+            <p class="text-[11px] text-slate-300 mt-1">残兵力 ${escapeHtml(a.name)} ${script.hp[0]} ／ ${escapeHtml(b.name)} ${script.hp[1]}　与ダメージMVP：${escapeHtml(mvp.name)}（${script.dealt[script.mvpIdx]}）</p>
+            <button type="button" id="battleCopyBtn" class="mt-2 px-3 py-1 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200">📤 戦果をコピー</button>
+          </div>`;
+        v.querySelector('#battleCopyBtn')?.addEventListener('click', async () => {
+          const msg = `【模擬合戦・${script.mode.label}】\\n${a.name} vs ${b.name}\\n${text}\\n残兵力 ${script.hp[0]} - ${script.hp[1]}（${script.rounds}合）\\n${window.location.origin}${window.location.pathname}`;
+          const ok = await copyTextSafe(msg);
+          showToast(ok ? '戦果をコピーしました！' : 'コピーに失敗しました', ok ? 'success' : 'error');
+        });
+        const skip = container.querySelector('#battleSkipBtn'); if (skip) skip.classList.add('hidden');
+      };
+      const step = () => {
+        if (token !== battleRunToken) return;
+        if (idx >= script.events.length) { finish(); return; }
+        const e = script.events[idx++];
+        showEvent(e);
+        timer = setTimeout(step, e.cls === 'round' ? 250 : 650);
+      };
+      container.querySelector('#battleSkipBtn')?.addEventListener('click', () => {
+        clearTimeout(timer); battleRunToken++;
+        while (idx < script.events.length) showEvent(script.events[idx++]);
+        finish();
+      });
+      container.querySelector('#battleAgainBtn')?.addEventListener('click', () => { clearTimeout(timer); playBattle(a, b, modeKey, container); });
+      step();
+    }
+
     function executeMockBattle() {
       const selA = getEl('battleSelectA', 'battleOfficerA');
       const selB = getEl('battleSelectB', 'battleOfficerB');
@@ -3019,24 +3185,7 @@
       out.classList.remove('hidden');
       out.innerHTML = `
         <div class="space-y-4 mt-4">
-          <!-- 勝敗バナー -->
-          <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-red-950/90 via-slate-900 to-amber-950/90 border-2 border-amber-400/60 text-center space-y-1.5">
-            <p class="text-xs font-bold text-amber-300 tracking-widest">⚔️ 模擬合戦 決着 ⚔️</p>
-            <h3 class="font-serif-jp font-black text-xl sm:text-2xl text-white">${escapeHtml(sim.verdictText)}</h3>
-            <p class="text-xs text-slate-300">
-              ${escapeHtml(a.name)}（戦果指数 ${sim.scoreA}） vs ${escapeHtml(b.name)}（戦果指数 ${sim.scoreB}）
-            </p>
-          </div>
-
-          <!-- 3フェーズ戦況ログ -->
-          <div class="sengoku-card rounded-xl p-4 space-y-2.5 border border-slate-700/80">
-            <h4 class="font-serif-jp font-bold text-sm text-amber-300">📜 合戦経過ログ（序盤・中盤・終盤）</h4>
-            ${sim.logs.map(line => `
-              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-xs text-slate-200 leading-relaxed">
-                ${escapeHtml(line)}
-              </div>
-            `).join('')}
-          </div>
+          <div id="battleArena"></div>
 
           <!-- 大将×副将 相性チェッカー -->
           <div class="sengoku-card rounded-xl p-4 sm:p-5 space-y-3 border border-indigo-500/40">
@@ -3067,6 +3216,8 @@
           </div>
         </div>
       `;
+      const modeKey = (getEl('battleModeSelect') || {}).value || 'battle';
+      playBattle(a, b, modeKey, out.querySelector('#battleArena'));
     }
 
     // ==================== 全241種 PK辞書モーダル ====================
