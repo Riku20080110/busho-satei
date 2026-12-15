@@ -1522,7 +1522,7 @@
       let bulkBonus = 0, bulkCapBonus = 0, bulkLabel = '';
       const ptSummaryParts = [];
       if (hasAnyPt) {
-        const gradeBonus = { A: 11, B: 6, C: 1, D: -3, E: -7, none: 0 };
+        const gradeBonus = { A: 15, B: 7, C: 1, D: -3, E: -7, none: 0 };
         ptBoost += gradeBonus[pt.grade] || 0;
         if (pt.grade && pt.grade !== 'none') {
           ptSummaryParts.push(`総合${pt.grade}`);
