@@ -192,6 +192,26 @@
                 <option value="national">全国大会レベル</option>
               </select>
             </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">その大会での成績（上の「最高実績」の大会で）</label>
+              <select id="inputClubPlace" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-red-400 focus:outline-none px-3 py-2 text-xs sm:text-sm text-white">
+                <option value="entry">出場・初戦敗退など（標準）</option>
+                <option value="top8">ベスト8前後</option>
+                <option value="podium">入賞（3位以内）</option>
+                <option value="runner">準優勝</option>
+                <option value="winner">優勝</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">部内での立ち位置（レギュラー・エースを選んだ場合に補正）</label>
+              <select id="inputClubRank" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-red-400 focus:outline-none px-3 py-2 text-xs sm:text-sm text-white">
+                <option value="auto">指定なし（下の区分どおり）</option>
+                <option value="bench">補欠・ベンチ中心</option>
+                <option value="member">一般部員（出場は時々）</option>
+                <option value="core">主力・副将クラス</option>
+                <option value="captain">主将・部長</option>
+              </select>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
@@ -1321,6 +1341,8 @@
       if (data.role === 'admin') { addTag('admin', 22); addTag('architect', 10); }
       if (data.role === 'balanced') { addTag('balanced', 18); }
 
+      if (data.clubPlace === 'winner' && data.clubResult && data.clubResult !== 'none') { addTag('combat', 6); addTag('commander', 4); }
+      if (data.clubRank === 'captain') { addTag('commander', 10); }
       if (data.clubResult === 'national' || data.clubResult === 'region') { addTag('combat', 12); addTag('vanguard', 8); }
       if (data.clubYears === 'long') addTag('stamina', 8);
       if (data.sports === 'club_ace') { addTag('combat', 16); addTag('vanguard', 12); addTag('stamina', 10); }
@@ -1469,8 +1491,28 @@
         national: { bonus: 9,  capBonus: 3, label: '全国大会' }
       };
       const cy = clubYearsMap[formData.clubYears] || clubYearsMap.none;
-      const cr = clubResultMap[formData.clubResult] || clubResultMap.none;
-      const clubParts = [sp.label, cy.label, cr.label].filter(Boolean);
+      const crBase = clubResultMap[formData.clubResult] || clubResultMap.none;
+      // 大会成績（出場〜優勝）で最高実績の価値を増減／部内の立ち位置で補正
+      const placeMap = {
+        entry:  { mul: 0.6,  cap: 0, label: '出場' },
+        top8:   { mul: 0.85, cap: 0, label: 'ベスト8' },
+        podium: { mul: 1.1,  cap: 0, label: '入賞' },
+        runner: { mul: 1.25, cap: 1, label: '準優勝' },
+        winner: { mul: 1.4,  cap: 0, label: '優勝' }
+      };
+      const rankMap = {
+        auto:   { bonus: 0,  cap: 0,  label: '' },
+        bench:  { bonus: -8, cap: -8, label: '補欠中心' },
+        member: { bonus: -4, cap: -4, label: '一般部員' },
+        core:   { bonus: 3,  cap: 1,  label: '主力・副将' },
+        captain:{ bonus: 3,  cap: 1,  label: '主将・部長' }
+      };
+      const inClub = formData.sports === 'club_regular' || formData.sports === 'club_ace';
+      const pl = placeMap[formData.clubPlace] || placeMap.entry;
+      const rk = inClub ? (rankMap[formData.clubRank] || rankMap.auto) : rankMap.auto;
+      const hasRes = formData.clubResult && formData.clubResult !== 'none';
+      const cr = { bonus: Math.round(crBase.bonus * (hasRes ? pl.mul : 1) * 10) / 10, capBonus: crBase.capBonus + (hasRes ? pl.cap : 0), label: crBase.label + (hasRes && formData.clubPlace && formData.clubPlace !== 'entry' ? pl.label : '') };
+      const clubParts = [sp.label, rk.label, cy.label, cr.label].filter(Boolean);
       const pt = formData.pt || {};
       const hasAnyPt = (pt.grade && pt.grade !== 'none') || pt.grip || pt.sprint || pt.shuttle || pt.jump || pt.sideStep || pt.throwDist || pt.situp;
 
@@ -1548,9 +1590,9 @@
       if (/剣道|柔道|空手|ボクシング|レスリング|相撲|弓道|フェンシング|アーチェリー|格闘|ラグビー|アメフト|アメリカンフットボール/.test(bioText2)) { bioAchv += 1.5; bioAchvNotes.push('武道・対人競技'); }
       if (formData.clubResult && formData.clubResult !== 'none') bioAchv *= 0.5;
       bioAchv = Math.min(6, bioAchv);
-      let valRaw = 38 + (qVal - 4) * 1.1 + sp.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + weightDelta + bulkBonus + bioCombatBoost + bioAchv;
+      let valRaw = 38 + (qVal - 4) * 1.1 + sp.bonus + rk.bonus + cy.bonus + cr.bonus + ptBoost + heightDelta + weightDelta + bulkBonus + bioCombatBoost + bioAchv;
       if (formData.role === 'vanguard') valRaw += 2;
-      const valCap = Math.min(99, sp.cap + cr.capBonus + Math.min(3, ptCapBonus + bulkCapBonus) + (bioAchv >= 4 ? 2 : 0));
+      const valCap = Math.min(99, sp.cap + rk.cap + cr.capBonus + Math.min(3, ptCapBonus + bulkCapBonus) + (bioAchv >= 4 ? 2 : 0));
       const val = clamp(Math.min(valRaw, valCap), 45, 99);
       const valDeltaText = `（部活動：${clubParts.join('・') || '運動歴なし'}${bioAchvNotes.length ? '／武勇伝の実績：' + bioAchvNotes.join('・') : ''}${bmiText}${bulkLabel}${hasAnyPt ? (ptSubstitutesClub ? '／新体力テストを部活代わりに判定：' : '／体力テスト補助：') + (ptSummaryParts.slice(0, 2).join('・') || '入力済') : ''}）`;
       notes.push(`武勇：${clubParts.join('・') || sp.label}${hasAnyPt ? (ptSubstitutesClub ? '（新体力テストを部活代わりに判定）' : '（新体力テストは補助）') : ''}`);
@@ -1661,6 +1703,8 @@
           role: formData.role,
           clubYears: formData.clubYears || 'none',
           clubResult: formData.clubResult || 'none',
+          clubPlace: formData.clubPlace || 'entry',
+          clubRank: formData.clubRank || 'auto',
           ldrRoleRank: formData.ldrRoleRank,
           ldrTeamSize: formData.ldrTeamSize,
           polDiscipline: formData.polDiscipline,
@@ -2896,6 +2940,8 @@
       setVal('inputRole', inp.role || 'balanced');
       setVal('inputClubYears', inp.clubYears || 'none');
       setVal('inputClubResult', inp.clubResult || 'none');
+      setVal('inputClubPlace', inp.clubPlace || 'entry');
+      setVal('inputClubRank', inp.clubRank || 'auto');
       setVal(['inputLdrRoleRank', 'ldrRoleRank'], inp.ldrRoleRank || 'follower');
       setVal(['inputLdrTeamSize', 'ldrTeamSize'], inp.ldrTeamSize || 'solo');
       setVal(['inputPolDiscipline', 'polDiscipline'], inp.polDiscipline || 'normal');
@@ -3476,6 +3522,8 @@
             role: getEl('inputRole')?.value || 'balanced',
             clubYears: getEl('inputClubYears')?.value || 'none',
             clubResult: getEl('inputClubResult')?.value || 'none',
+            clubPlace: getEl('inputClubPlace')?.value || 'entry',
+            clubRank: getEl('inputClubRank')?.value || 'auto',
             ldrRoleRank: getEl('inputLdrRoleRank', 'ldrRoleRank')?.value || 'follower',
             ldrTeamSize: getEl('inputLdrTeamSize', 'ldrTeamSize')?.value || 'solo',
             polDiscipline: getEl('inputPolDiscipline', 'polDiscipline')?.value || 'normal',
